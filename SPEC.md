@@ -5,9 +5,9 @@
 
 Example core user flow:
 - User picks **에스텔 (Estelle)** (or any character).
-- User switches from her standard `체력+스증 탱/브루저` archetype to an experimental archetype like **`풀스증 누킹`** or **`공속스증 지속딜`** (or adjusts custom stat weight sliders).
-- Instantly (<10ms client-side), the app computes and displays with **official game icons & artwork**:
-  1. **Recommended 5-Slot Build** (Weapon, Chest, Head, Arm, Leg) with grade borders & synergy badges.
+- User switches from her standard `체력+스증 브루저` archetype to an experimental archetype like **`풀스증 누킹`** or **`공속스증 지속딜`** (or adjusts custom stat weight sliders).
+- On the client, the app computes and displays with **official game icons & artwork**:
+  1. **Recommended 5-Legend Core** (Weapon, Chest, Head, Arm, Leg) with grade borders, synergy badges and separate late-game Mythic upgrades.
   2. **Optimal Skill Master Order** (Q/W/E/R icons + per-skill scaling breakdown under the selected archetype).
   3. **Best Core & Sub Augments / Traits** (주특성 핵심 + 보조 2개, 부특성 보조 2개 with official icons & group colors).
   4. **Slot-by-Slot Item Tier List (S / A / B / C / D)** with score breakdowns, passive synergy tags, and **patch-over-patch tier deltas** (`13.3` vs `13.2`).
@@ -28,7 +28,8 @@ er-synergy-lab/
 │   ├── er_api.py                 # open-api.bser.io v2/data + v1/l10n client
 │   ├── patch_crawler.py          # playeternalreturn.com/api/v1/posts/news + HTML diff parser
 │   ├── asset_resolver.py         # Verifies/maps official CDN asset URLs + fallbacks
-│   ├── seed_data.py              # Verified ER 13.3 & 13.2 seed dataset (8 chars, 55+ items, traits)
+│   ├── seed_data.py              # 13.3 seed and 13.2 reconstruction (8 characters, 341 items)
+│   ├── import_items.py           # Compare or regenerate raw items from version-checked DAK.GG tables
 │   ├── sync_patch.py             # CLI entrypoint: builds web/public/data/*.json
 │   └── tests/test_pipeline.py    # pytest suite
 └── web/                          # Next.js 15 App Router (Static Export for GitHub Pages)
@@ -60,6 +61,7 @@ er-synergy-lab/
             ├── CharacterHero.tsx
             ├── ArchetypeControls.tsx
             ├── RecommendedBuildPanel.tsx
+            ├── MythicUpgrades.tsx
             ├── SkillTraitRecommender.tsx
             ├── TierListBoard.tsx
             ├── ItemDetailModal.tsx
@@ -75,9 +77,9 @@ Every asset URL verified HTTP 200:
 - Character Profile (Card): `{assetBaseUrl}/CharProfile_{englishName}_S000.png`
 - Character Community (Square Portrait): `{assetBaseUrl}/CharCommunity_{englishName}_S000.png`
 - Item Icon: `{assetBaseUrl}/ItemIcon_{itemCode}.png`
-- Skill Icon: `{assetBaseUrl}/SkillIcon_{skillIconCode}.png` (e.g. Estelle: `1056100` P, `1056200` Q, `1056300` W, `1056400` E, `1056500` R)
+- Skill Icon: `{assetBaseUrl}/SkillIcon_{skillIconCode}.png` (e.g. Estelle: `1055100` P, `1055200` Q, `1055300` W, `1055400` E, `1055500` R)
 - Trait Icon: `{assetBaseUrl}/TraitSkillIcon_{traitIconCode}.png` (e.g. `7000200`)
-- Weapon Type Icon: `{assetBaseUrl}/Ico_Ability_{weaponType}.png` (e.g. `Axe`, `Pistol`, `Glove`, `AssaultRifle`, `Bat`, `TwoHandSword`, `Arcana`, `Whip`, `Dagger`)
+- Weapon Type Icon: `{assetBaseUrl}/Ico_Ability_{weaponType}.png` (e.g. `Axe`, `Pistol`, `Glove`, `AssaultRifle`, `Bat`, `TwoHandSword`, `Arcana`, `Tonfa`, `OneHandSword`, `DualSword`, `SniperRifle`)
 
 Every `GameImage` component MUST support an `onError` fallback rendering a crisp styled emblem/icon so no broken image ever appears.
 
@@ -89,7 +91,11 @@ Both Python (`pipeline/`) and TypeScript (`web/src/engine/types.ts`) MUST confor
 ```ts
 export type ItemSlot = "Weapon" | "Chest" | "Head" | "Arm" | "Leg";
 export type ItemGrade = "Epic" | "Legend" | "Mythic";
+export type GradeFilter = "legend" | "includeMythic" | "mythic" | "all";
 export type WeaponType =
+  | "OneHandSword"
+  | "DualSword"
+  | "Tonfa"
   | "Axe"
   | "Pistol"
   | "Glove"
@@ -105,6 +111,14 @@ export type TraitGroup = "Havoc" | "Chaos" | "Fortification" | "Support";
 export type SkillKey = "P" | "Q" | "W" | "E" | "R";
 
 export type StatKey =
+  | "adaptiveForce" // resolved once as 1 AD or 2 skill amp per point
+  | "moveSpeedRatio"
+  | "vision"
+  | "basicLifeSteal"
+  | "criticalDamage"
+  | "healingRatio"
+  | "ultimateCdr"
+  | "tacticalCdr"
   | "attackPower"
   | "skillAmp"
   | "skillAmpRatio"       // % skill amp (e.g. 0.08 = 8%)
@@ -143,6 +157,7 @@ export interface ItemPassive {
   nameKo: string;
   descriptionKo: string;
   tags: PassiveTag[];
+  corruption?: { base: number; amp: number; seconds: number };
   uniqueGroup?: string; // Non-stackable unique passive group ID (e.g. "intent", "healing_reduction")
   powerValue: number;   // 1..10 normalized intrinsic passive strength
 }
@@ -154,6 +169,8 @@ export interface ItemData {
   slot: ItemSlot;
   weaponType?: WeaponType; // Required when slot === "Weapon"
   grade: ItemGrade;
+  uniqueStats?: StatKey[];
+  materialCodes?: number[]; // flattened crafting ingredients
   iconUrl: string;
   stats: Partial<Record<StatKey, number>>;
   passives: ItemPassive[];
@@ -170,6 +187,14 @@ export interface SkillScaling {
   skillAmpCoeff: number;        // e.g. 0.85 = 85% skill amp
   attackPowerCoeff: number;     // e.g. 0.40 = 40% attack power
   maxHpCoeff: number;           // e.g. 0.08 = 8% max HP
+  bonusAdOnly?: boolean;
+  basicAttackCoeff?: number;
+  skillAmpByRank?: number[];
+  attackPowerByRank?: number[];
+  targetMaxHpCoeff?: number;
+  targetCurrentHpByRank?: number[];
+  attackSpeedBuff?: number[];
+  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number };
   attackSpeedSynergy: number;   // 0..1 how strongly attack speed amplifies this skill / passive
   cooldown: number[];           // base cooldown per rank
   hasCc: boolean;
@@ -195,6 +220,7 @@ export interface CharacterData {
   roleKo: string;               // e.g. "탱커 / 브루저"
   weaponTypes: WeaponType[];
   defaultWeapon: WeaponType;
+  weaponAttackSpeed?: Partial<Record<WeaponType, number>>;
   rangeType: "melee" | "ranged";
   portraitUrl: string;          // CharCommunity
   profileUrl: string;           // CharProfile
@@ -268,6 +294,7 @@ export interface PatchIndex {
     file: string; // e.g. "patch-13.3.json"
   }[];
 }
+
 ```
 
 ---
@@ -276,12 +303,47 @@ export interface PatchIndex {
 Agent 2 MUST export these exact functions and types for Agent 3 (UI):
 - `ARCHETYPE_PRESETS: ArchetypeDefinition[]`
 - `getCharacterArchetypes(character: CharacterData): ArchetypeDefinition[]`
-- `evaluateBuild(params: { snapshot: PatchSnapshot; previousSnapshot?: PatchSnapshot | null; character: CharacterData; weaponType: WeaponType; archetype: ArchetypeDefinition; customWeights?: Partial<Record<StatKey, number>>; gradeFilter?: ItemGrade[]; }): BuildAnalysisResult`
+- `evaluateBuild(params: { snapshot: PatchSnapshot; previousSnapshot?: PatchSnapshot | null; character: CharacterData; weaponType: WeaponType; archetype: ArchetypeDefinition; customWeights?: Partial<Record<StatKey, number>>; gradeFilter?: GradeFilter | ItemGrade[]; }): BuildAnalysisResult`
 
 Where `BuildAnalysisResult` contains:
 - `archetype`: resolved `ArchetypeDefinition` & effective normalized `statWeights`
 - `recommendedLoadout`: `Record<ItemSlot, RankedItem | null>` + `totalStats` + `activePassives` + `expectedComboDamage` + `expectedSustainedDps` + `effectiveHp`
 - `tierListBySlot`: `Record<ItemSlot, RankedItem[]>` & `allRankedItems: RankedItem[]` (each `RankedItem` has `item`, `score` 0-100, `tier`: `"S"|"A"|"B"|"C"|"D"`, `breakdown`: `{ statScore, skillSimScore, passiveSynergyScore }`, `reasonsKo: string[]`, `patchDelta?: { scoreDiff: number; rankDiff: number; prevTier?: TierRank; isNew?: boolean }`)
+- `mythicUpgrades` contains one `{slot, legend, upgrade, scoreDiff}` per comparable slot.
 - `skillRecommendation`: `{ masterOrder: SkillKey[]; fullOrder18: SkillKey[]; skillBreakdowns: { key: SkillKey; nameKo: string; iconUrl: string; contributionPct: number; reasonKo: string }[]; summaryKo: string }`
 - `traitRecommendation`: `{ primaryGroup: TraitGroup; secondaryGroup: TraitGroup; core: RankedTrait; primarySubs: RankedTrait[]; secondarySubs: RankedTrait[]; alternativeCores: RankedTrait[]; summaryKo: string }`
 - `topPatchMovers`: `{ item: ItemData; prevTier: TierRank; currTier: TierRank; scoreDiff: number; reasonKo: string }[]`
+
+
+## 6. Patch 13.3 equipment audit
+
+Run `python pipeline/import_items.py` to compare the seed with the [Korean item table](https://er.dakgg.io/api/v1/data/items?hl=ko) and English names while the upstream asset version is 13.3.0. The importer rejects a different version. Use `--write` to regenerate the item portion of `seed_raw.py`. Then run `python pipeline/sync_patch.py --mode seed --verify-assets`. Seed mode remains deterministic and requires no network unless verifying assets.
+
+The 341 craftable items cover the 11 weapon classes of the [eight selected characters](https://er.dakgg.io/api/v1/data/characters?hl=ko) plus Chest, Head, Arm and Leg. Keep the source grade and check the Korean tooltip header. Require a crafting recipe and require VF Blood Sample (401401) anywhere in the flattened recipe for exactly the Mythic grade. The 162 Legend, 53 Mythic and 126 Epic records include both basic and upgraded blood weapons. The recipe check excludes four noncraftable records from the previous seed, including 702601. The craftable 이단심판관 (202526) is Legend and has 30 defense, 30 + 5 per level Skill Amp and 15 cooldown reduction. 진홍빛 낫-새벽 (105702) inherits blood through 105502. 탭루트 (204413) also uses blood.
+
+Flat and per-level stats add at level 18. Ratio values use fractions. Distinguish movement percentages from flat movement, basic attack life steal from omnivamp, and ultimate or tactical cooldown reduction from general reduction. Duplicate unique stats only contribute the largest value. Preserve flat attack power when a second line grants adaptive force. For example, 105502 grants 50 fixed AD and 59 adaptive force. A skill build receives 50 AD plus 118 Skill Amp and an AD build receives 109 AD. Raw item stats retain `adaptiveForce`. Loadout totals, the simulation and ranking resolve it exactly once. Never assign it a passive value.
+
+The [13.3 notes](https://playeternalreturn.com/posts/news/4006) supply the reverse deltas for 13.2. Both files share the 13.3 asset base. The earlier snapshot is a reconstruction using documented changes, including the three 징벌 items. It is not an independent historical API export.
+
+## 7. Ranking and display
+
+The default `legend` mode uses only Legend items for the core, tiers and patch movement. `includeMythic` adds Mythic to the pool. `all` also adds Epic. Mixed builds consider zero or one blood item, re-optimizing the remaining slots for duplicate effects and cooldown overflow. `mythic` is an explicit comparison of Mythic candidates only. Existing grade arrays remain supported. The upgrade panel always compares the best compatible Mythic against the optimized Legend item in the same slot. A signed difference is the difference between item scores, independent of the marginal change to the entire loadout. Nonpositive comparisons display 전설 유지.
+
+The four skill archetypes convert adaptive force to Skill Amp. Explicit crit and penetration AD builds convert to attack power. Other builds use the natural profile and stat priorities. Derive the profile from damage and protection coefficients. For a zero-AD skill kit on a skill build, the AD weight stays zero after overrides and sliders. AD-only gear is excluded from recommendations and capped below A even in a tiny pool. Hybrid HP and Skill Amp receive a joint bonus, with additional preference for self-HP scaling. The separate `pure_tank` preset emphasizes defense. The attack-speed preset rewards attack speed or on-hit effects together with Skill Amp. Item score components are heuristic and subject to synergy adjustments, mismatch penalties and saturation near 100.
+
+## 8. Character sources and simulation limits
+
+The [DAK.GG skill table](https://er.dakgg.io/api/v1/data/skills?hl=ko) supplies identities, descriptions, icons and opening cooldowns. Its descriptions omit most coefficients. Representative damage and protection formulas were checked against the Korean skill tables for [Estelle](https://namu.wiki/w/에스텔%28이터널%20리턴%29), [Aya](https://namu.wiki/w/아야%28이터널%20리턴%29), [Hyunwoo](https://namu.wiki/w/현우%28이터널%20리턴%29), [Haze](https://namu.wiki/w/헤이즈%28이터널%20리턴%29), [Luke](https://namu.wiki/w/루크%28이터널%20리턴%29), [Jackie](https://namu.wiki/w/재키%28이터널%20리턴%29), [Bianca](https://namu.wiki/w/비앙카%28이터널%20리턴%29) and [Vanya](https://namu.wiki/w/바냐%28이터널%20리턴%29). Weapon base speeds use the corresponding Korean equipment tables, e.g. [Axe](https://namu.wiki/w/이터널%20리턴/아이템/장비/도끼). Patch cross-checks include [10.3](https://playeternalreturn.com/posts/news/3374), [10.7](https://playeternalreturn.com/posts/news/3504), [11.2](https://playeternalreturn.com/posts/news/3572), [Estelle W and E](https://playeternalreturn.com/posts/news/3606), [Jackie Q in 12.1b](https://playeternalreturn.com/posts/news/3780), [Hyunwoo Q base damage and cooldown in 12.5](https://playeternalreturn.com/posts/news/3867), [12.7 bonus AD and shield changes](https://playeternalreturn.com/posts/news/3924) and [13.2](https://playeternalreturn.com/posts/news/3982).
+
+| Character | Casts represented |
+| --- | --- |
+| Estelle | Passive healing, Q bonus, normal W with target HP, E dash, self R with shield. No skill AD. |
+| Aya | Passive shield, Q basic shot and skill shot, representative W volley, non-damaging E, R. |
+| Hyunwoo | Hybrid passive, bonus AD on Q/E/R, defensive W, initial E contact and fully charged R. |
+| Haze | Passive proc, normal Q, W, eight E bullets and R swing. No skill AD. |
+| Luke | Passive utility, Q projectile, W and E damage, R mark proc. |
+| Jackie | Bleed, both Q casts, empowered W, E and minimum R finisher. |
+| Bianca | Passive hit, both Q hits, W healing, charged E, initial R hit. No skill AD. |
+| Vanya | Passive attack plus shield, returning Q, five W ticks, inner E, opening R. No skill AD. |
+
+Combat is a comparative estimate at level 18 with a 3,000 HP, 105 defense target at half health for current-HP scaling. Missing-HP effects assume the caster is also at half health. Jackie’s attack speed buff is modeled as active. Opening combo includes one basic weave. Displayed sustained DPS uses 15 seconds. Hit counts, rotations, triggers, recovery and control weights are estimates. The model does not reproduce every conditional form, execution threshold, weapon mastery level or shield interaction. Scores and estimates are not live match statistics.

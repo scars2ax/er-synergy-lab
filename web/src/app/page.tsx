@@ -9,7 +9,7 @@ import {
   type BuildAnalysisResult,
   type CharacterData,
   type ItemData,
-  type ItemGrade,
+  type GradeFilter,
   type ItemSlot,
   type RankedItem,
   type StatKey,
@@ -21,6 +21,7 @@ import { DEFAULT_ASSET_BASE, SLOT_ORDER } from "@/lib/ui";
 import CharacterPicker from "@/components/CharacterPicker";
 import CharacterHero from "@/components/CharacterHero";
 import ArchetypeControls from "@/components/ArchetypeControls";
+import MythicUpgrades from "@/components/MythicUpgrades";
 import RecommendedBuildPanel from "@/components/RecommendedBuildPanel";
 import SkillTraitRecommender from "@/components/SkillTraitRecommender";
 import TierListBoard from "@/components/TierListBoard";
@@ -30,6 +31,14 @@ import PatchDiffDrawer from "@/components/PatchDiffDrawer";
 const DEFAULT_CHARACTER_EN = "Estelle";
 const DEFAULT_CHARACTER_KO = "에스텔";
 const REPO_URL = "https://github.com/scars2ax/er-synergy-lab";
+
+const GRADE_FILTERS: Record<GradeFilter, string> = {
+  legend: "전설 코어 (기본)", includeMythic: "초월(혈템) 포함", mythic: "초월(혈템)만", all: "전체(영웅 포함)",
+};
+const BUILD_TITLES: Record<GradeFilter, string> = {
+  legend: "추천 전설 코어 · 5부위", includeMythic: "전설 + 초월 추천 빌드 · 혈템 최대 1개",
+  mythic: "초월 장비 비교 · 부위별 후보", all: "전체 등급 추천 빌드 · 혈템 최대 1개",
+};
 
 type Weights = Partial<Record<StatKey, number>>;
 
@@ -45,7 +54,7 @@ export default function Home() {
   const [weaponType, setWeaponType] = useState<WeaponType | null>(null);
   const [archetypeId, setArchetypeId] = useState<string | null>(null);
   const [customWeights, setCustomWeights] = useState<Weights | null>(null);
-  const [gradeFilter, setGradeFilter] = useState<"high" | "all">("high");
+  const [gradeFilter, setGradeFilter] = useState<GradeFilter>("legend");
   const [detail, setDetail] = useState<RankedItem | null>(null);
   const [diffOpen, setDiffOpen] = useState(false);
   const [focusSlot, setFocusSlot] = useState<ItemSlot | null>(null);
@@ -81,7 +90,6 @@ export default function Home() {
   const analysis = useMemo((): { result: BuildAnalysisResult | null; error: string | null } => {
     if (!snapshot || !character || !archetype || !activeWeapon) return { result: null, error: null };
     try {
-      const grades: ItemGrade[] = gradeFilter === "high" ? ["Mythic", "Legend"] : ["Mythic", "Legend", "Epic"];
       const result = evaluateBuild({
         snapshot,
         previousSnapshot: previous,
@@ -89,7 +97,7 @@ export default function Home() {
         weaponType: activeWeapon,
         archetype,
         customWeights: customWeights ?? undefined,
-        gradeFilter: grades,
+        gradeFilter,
       });
       return { result, error: null };
     } catch (e) {
@@ -133,20 +141,26 @@ export default function Home() {
 
   const openItemData = useCallback(
     (item: ItemData) => {
-      const ranked = result?.allRankedItems.find((r) => r.item.code === item.code);
+      // Patch notes can reference equipment outside the selected tier filter.
+      if (!snapshot || !character || !archetype || !activeWeapon) return;
+      const ranked = result?.allRankedItems.find(r => r.item.code === item.code) ??
+        evaluateBuild({ snapshot, previousSnapshot: previous, character, weaponType: activeWeapon,
+          archetype, customWeights: customWeights ?? undefined, gradeFilter: [item.grade] })
+          .allRankedItems.find(r => r.item.code === item.code);
       if (ranked) {
         setDiffOpen(false);
         setDetail(ranked);
       }
     },
-    [result],
+    [result, snapshot, previous, character, activeWeapon, archetype, customWeights],
   );
 
   // Keep the item modal in sync with recalculated scores.
   useEffect(() => {
     if (!detail || !result) return;
-    const fresh = result.allRankedItems.find((r) => r.item.code === detail.item.code);
-    if (fresh && fresh !== detail) setDetail(fresh);
+    const fresh = result.allRankedItems.find(r => r.item.code === detail.item.code) ??
+      result.mythicUpgrades.find(u => u.upgrade.item.code === detail.item.code)?.upgrade;
+    setDetail(fresh ?? null);
   }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const assetBaseUrl = snapshot?.assetBaseUrl || DEFAULT_ASSET_BASE;
@@ -222,9 +236,21 @@ export default function Home() {
 
             {result && (
               <>
-                <section>
-                  <RecommendedBuildPanel result={result} onItemClick={openBuildSlot} />
-                </section>
+                <div id="grade-filter" role="group" aria-label="추천 빌드 및 티어표 등급 필터"
+                  className="flex scroll-mt-20 flex-wrap items-center gap-2">
+                  <span className="mr-1 text-xs font-bold text-slate-300">빌드 · 티어표 등급</span>
+                  {(Object.keys(GRADE_FILTERS) as GradeFilter[]).map(key => (
+                    <button type="button" key={key} aria-pressed={gradeFilter === key}
+                      onClick={() => setGradeFilter(key)}
+                      className={`rounded-full border px-3 py-2 text-xs font-bold transition ${gradeFilter === key
+                        ? "border-sky-300 bg-sky-400 text-slate-950"
+                        : "border-[#314061] bg-[#101726] text-slate-300 hover:border-sky-400"}`}>
+                      {GRADE_FILTERS[key]}
+                    </button>
+                  ))}
+                </div>
+                <RecommendedBuildPanel result={result} title={BUILD_TITLES[gradeFilter]} onItemClick={openBuildSlot} />
+                <MythicUpgrades upgrades={result.mythicUpgrades} onItemClick={openItem} />
 
                 <section>
                   <SkillTraitRecommender
@@ -238,8 +264,7 @@ export default function Home() {
                   <TierListBoard
                     tierListBySlot={result.tierListBySlot}
                     allRankedItems={result.allRankedItems}
-                    gradeFilter={gradeFilter}
-                    onGradeFilterChange={setGradeFilter}
+                    gradeLabel={GRADE_FILTERS[gradeFilter]}
                     onItemClick={openItem}
                     recommendedCodes={recommendedCodes}
                     focusSlot={focusSlot}
@@ -421,7 +446,7 @@ function Footer({ snapshot }: { snapshot: { patchVersion: string; releaseDate: s
           {snapshot.sourceTitle}
         </a>{" "}
         · 출시 {snapshot.releaseDate} · 생성 {snapshot.generatedAt.slice(0, 10)} ·{" "}
-        {snapshot.dataSource === "official_api" ? "공식 API" : "공식 API + 검증 시드"}
+        {snapshot.dataSource === "official_api" ? "공식 API" : "DAK.GG 장비 데이터 · 패치노트 기반"}
       </p>
       <p>
         게임 이미지 © Nimble Neuron · Eternal Return. 이 사이트는 비공식 팬 연구 도구이며 점수는 시뮬레이션 추정치입니다.

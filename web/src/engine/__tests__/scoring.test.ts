@@ -1,3 +1,4 @@
+import { simulateCombat } from "../combat";
 import { describe, expect, it } from "vitest";
 import { ARCHETYPE_PRESETS, evaluateBuild, getCharacterArchetypes } from "@/engine";
 import type {
@@ -110,7 +111,7 @@ function patch(items: ItemData[], patchVersion = "13.3"): PatchSnapshot {
 
 function run(id: ArchetypeId, items: ItemData[], options: Partial<Parameters<typeof evaluateBuild>[0]> = {}) {
   const archetype = ARCHETYPE_PRESETS.find((preset) => preset.id === id)!;
-  return evaluateBuild({ snapshot: patch(items), character: estelle, weaponType: "Axe", archetype, ...options });
+  return evaluateBuild({ snapshot: patch(items), character: estelle, weaponType: "Axe", archetype, gradeFilter: "all", ...options });
 }
 
 describe("hybrid build engine", () => {
@@ -179,7 +180,7 @@ describe("hybrid build engine", () => {
       id: "hp_amp_bruiser", nameKo: "에스텔 정석", taglineKo: "체력 계수 활용",
       isMetaDefault: true, statWeights: { defense: .94, maxHp: 1 },
     });
-    expect(presets).toHaveLength(7);
+    expect(presets).toHaveLength(8);
     const customWeights = { maxHp: 100, defense: 100, skillAmp: 0, skillAmpRatio: 0,
       penetrationDefense: 0, penetrationDefenseRatio: 0, attackSpeedRatio: 0 };
     const custom = run("full_skill_amp", [nuke, tank], { customWeights });
@@ -237,4 +238,52 @@ describe("hybrid build engine", () => {
     expect(skillBreakdowns.reduce((sum, skill) => sum + skill.contributionPct, 0)).toBeCloseTo(100, 1);
     expect(skillBreakdowns.find(({ key }) => key === "Q")?.nameKo).toBe("2연발");
   });
+});
+
+describe("build constraints", () => {
+  it("keeps default tiers and core Legend-only and compares upgrades against the same core", () => {
+    const result = run("full_skill_amp", [tank, nuke], {gradeFilter: undefined});
+    expect(result.allRankedItems.map(r => r.item.code)).toEqual([tank.code]);
+    expect(result.recommendedLoadout.Weapon?.item.code).toBe(tank.code);
+    expect(result.mythicUpgrades[0].scoreDiff).toBeGreaterThan(0);
+  });
+  it("converts the adaptive portion just once and keeps flat AD separate", () => {
+    const hybrid = item(61, "적응형", "Weapon", { attackPower: 50, adaptiveForce: 59 });
+    const amp = run("full_skill_amp", [hybrid]);
+    expect(amp.recommendedLoadout.totalStats).toEqual({ attackPower: 50, skillAmp: 118 });
+    expect(run("crit_aa", [hybrid], {character: aya}).recommendedLoadout.totalStats).toEqual({ attackPower: 109 });
+    expect(amp.recommendedLoadout.expectedComboDamage).toBe(run("full_skill_amp", [
+      {...hybrid, stats: {attackPower: 50, skillAmp: 118}}
+    ]).recommendedLoadout.expectedComboDamage);
+  });
+  it.each(["hp_amp_bruiser","full_skill_amp","as_skill_amp","cdr_utility"] as const)(
+    "keeps pure AD out even with sliders and no alternatives for %s", (id) => {
+      const ad = item(62, "공격", "Weapon", {attackPower: 200, attackSpeedRatio: .8, maxHp: 800}, fast.passives);
+      const r = run(id, [ad], {customWeights: {attackPower: 100}});
+      expect(r.archetype.statWeights.attackPower).toBeLessThanOrEqual(.02);
+      expect(r.allRankedItems[0].score).toBeLessThan(70);
+      expect(r.recommendedLoadout.Weapon).toBeNull();
+    });
+  it("prefers hybrid items over pure defenses", () => {
+    const armor = item(63, "방어", "Chest", {defense: 48, maxHp: 500, cooldownReduction: .2}, tank.passives);
+    const hybrid = item(64, "혼합", "Chest", {maxHp: 200, skillAmp: 50});
+    expect(run("hp_amp_bruiser", [armor,hybrid]).recommendedLoadout.Chest?.item.code).toBe(64);
+  });
+});
+
+it("does not add duplicate unique amp ratios but retains ordinary ratios", () => {
+  const rows = [item(71, "A", "Head", {skillAmpRatio: .25}), item(72, "B", "Chest", {skillAmpRatio: .25})]
+    .map(i => ({...i, uniqueStats: ["skillAmpRatio" as const]}));
+  rows.push({...item(73, "C", "Leg", {skillAmpRatio: .05}), uniqueStats: []});
+  expect(run("full_skill_amp", rows).recommendedLoadout.totalStats.skillAmpRatio).toBeCloseTo(.3);
+});
+
+it("resolves raw adaptive stats in direct combat and accepts explicit AD builds", () => {
+  for (const id of ["crit_aa", "full_skill_amp"] as const) {
+    const preset = ARCHETYPE_PRESETS.find(a => a.id === id)!;
+    const raw = {attackPower: 50, adaptiveForce: 59};
+    const resolved = id === "crit_aa" ? {attackPower: 109} : {attackPower: 50, skillAmp: 118};
+    expect(simulateCombat(estelle, preset, raw)).toEqual(simulateCombat(estelle, preset, resolved));
+    expect(raw).toEqual({attackPower: 50, adaptiveForce: 59});
+  }
 });

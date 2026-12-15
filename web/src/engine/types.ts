@@ -1,6 +1,10 @@
 export type ItemSlot = "Weapon" | "Chest" | "Head" | "Arm" | "Leg";
 export type ItemGrade = "Epic" | "Legend" | "Mythic";
+export type GradeFilter = "legend" | "includeMythic" | "mythic" | "all";
 export type WeaponType =
+  | "OneHandSword"
+  | "DualSword"
+  | "Tonfa"
   | "Axe"
   | "Pistol"
   | "Glove"
@@ -16,6 +20,14 @@ export type TraitGroup = "Havoc" | "Chaos" | "Fortification" | "Support";
 export type SkillKey = "P" | "Q" | "W" | "E" | "R";
 
 export type StatKey =
+  | "adaptiveForce" // resolved once as 1 AD or 2 skill amp per point
+  | "moveSpeedRatio"
+  | "vision"
+  | "basicLifeSteal"
+  | "criticalDamage"
+  | "healingRatio"
+  | "ultimateCdr"
+  | "tacticalCdr"
   | "attackPower"
   | "skillAmp"
   | "skillAmpRatio"       // % skill amp (e.g. 0.08 = 8%)
@@ -54,6 +66,7 @@ export interface ItemPassive {
   nameKo: string;
   descriptionKo: string;
   tags: PassiveTag[];
+  corruption?: { base: number; amp: number; seconds: number };
   uniqueGroup?: string; // Non-stackable unique passive group ID (e.g. "intent", "healing_reduction")
   powerValue: number;   // 1..10 normalized intrinsic passive strength
 }
@@ -65,6 +78,8 @@ export interface ItemData {
   slot: ItemSlot;
   weaponType?: WeaponType; // Required when slot === "Weapon"
   grade: ItemGrade;
+  uniqueStats?: StatKey[];
+  materialCodes?: number[]; // flattened crafting ingredients
   iconUrl: string;
   stats: Partial<Record<StatKey, number>>;
   passives: ItemPassive[];
@@ -81,6 +96,14 @@ export interface SkillScaling {
   skillAmpCoeff: number;        // e.g. 0.85 = 85% skill amp
   attackPowerCoeff: number;     // e.g. 0.40 = 40% attack power
   maxHpCoeff: number;           // e.g. 0.08 = 8% max HP
+  bonusAdOnly?: boolean;
+  basicAttackCoeff?: number;
+  skillAmpByRank?: number[];
+  attackPowerByRank?: number[];
+  targetMaxHpCoeff?: number;
+  targetCurrentHpByRank?: number[];
+  attackSpeedBuff?: number[];
+  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number };
   attackSpeedSynergy: number;   // 0..1 how strongly attack speed amplifies this skill / passive
   cooldown: number[];           // base cooldown per rank
   hasCc: boolean;
@@ -106,6 +129,7 @@ export interface CharacterData {
   roleKo: string;               // e.g. "탱커 / 브루저"
   weaponTypes: WeaponType[];
   defaultWeapon: WeaponType;
+  weaponAttackSpeed?: Partial<Record<WeaponType, number>>;
   rangeType: "melee" | "ranged";
   portraitUrl: string;          // CharCommunity
   profileUrl: string;           // CharProfile
@@ -183,6 +207,7 @@ export interface PatchIndex {
 export type TierRank = "S" | "A" | "B" | "C" | "D";
 
 export type ArchetypeId =
+  | "pure_tank"
   | "hp_amp_bruiser"
   | "full_skill_amp"
   | "as_skill_amp"
@@ -219,6 +244,8 @@ export interface RankedItem {
     passiveSynergyScore: number;
   };
   reasonsKo: string[];
+  adaptiveLabelKo?: string;
+  mismatch?: boolean;
   patchDelta?: { scoreDiff: number; rankDiff: number; prevTier?: TierRank; isNew?: boolean };
 }
 
@@ -263,6 +290,7 @@ export interface PatchMover {
 
 export interface BuildAnalysisResult {
   archetype: ArchetypeDefinition;
+  mythicUpgrades: { slot: ItemSlot; legend: RankedItem; upgrade: RankedItem; scoreDiff: number }[];
   recommendedLoadout: Record<ItemSlot, RankedItem | null> & {
     totalStats: Partial<Record<StatKey, number>>;
     activePassives: ItemPassive[];

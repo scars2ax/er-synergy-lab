@@ -15,6 +15,7 @@ import {
 
 export interface RecommendedBuildPanelProps {
   result: BuildAnalysisResult;
+  title: string;
   onItemClick: (ranked: RankedItem) => void;
 }
 
@@ -113,7 +114,8 @@ function SlotCard({
 
   const { item } = ranked;
   const tierGlow = TIER_STYLE[ranked.tier].glow;
-  const stats = topStats(item.stats, weights, 3);
+  const { adaptiveForce, ...fixed } = item.stats;
+  const stats = topStats(fixed, weights, adaptiveForce ? 2 : 3);
 
   return (
     <button
@@ -121,7 +123,7 @@ function SlotCard({
       onClick={() => onClick(ranked)}
       className="group fade-in relative flex min-h-[220px] flex-col items-center gap-2 rounded-xl border border-[#24304a] bg-gradient-to-b from-[#172033] to-[#0d1424] p-3 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#38bdf8]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]"
       style={{ animationDelay: `${index * 40}ms` }}
-      title={ranked.reasonsKo.join("\n") || item.nameKo}
+      title={[ranked.adaptiveLabelKo, ...ranked.reasonsKo].filter(Boolean).join("\n")}
     >
       {/* hover glow */}
       <span
@@ -145,6 +147,9 @@ function SlotCard({
         {item.nameKo}
       </div>
 
+      {ranked.adaptiveLabelKo && (
+        <span className="text-center text-[11px] font-bold text-violet-300">{ranked.adaptiveLabelKo}</span>
+      )}
       {stats.length > 0 && (
         <div className="flex w-full flex-wrap justify-center gap-1">
           {stats.map(([k, v]) => (
@@ -248,7 +253,7 @@ function PassiveBadge({ p }: { p: ItemPassive }) {
 
 /* ---------------- main ---------------- */
 
-export default function RecommendedBuildPanel({ result, onItemClick }: RecommendedBuildPanelProps) {
+export default function RecommendedBuildPanel({ result, title, onItemClick }: RecommendedBuildPanelProps) {
   const { archetype, recommendedLoadout: lo } = result;
   const ts = lo.totalStats ?? {};
   const weights = archetype.statWeights ?? {};
@@ -259,6 +264,7 @@ export default function RecommendedBuildPanel({ result, onItemClick }: Recommend
       value: `${fmtInt(ts.skillAmp ?? 0)}${ts.skillAmpRatio ? ` (${formatStat("skillAmpRatio", ts.skillAmpRatio)})` : ""}`,
       accent: "#c084fc",
     },
+    { label: "추가 공격력", value: fmtInt(ts.attackPower ?? 0), accent: "#fb7185" },
     { label: "공속", value: formatStat("attackSpeedRatio", ts.attackSpeedRatio ?? 0), accent: "#fbbf24" },
     { label: "쿨감", value: formatStat("cooldownReduction", ts.cooldownReduction ?? 0), accent: "#38bdf8" },
     { label: "체력", value: fmtInt(ts.maxHp ?? 0), accent: "#4ade80" },
@@ -271,7 +277,7 @@ export default function RecommendedBuildPanel({ result, onItemClick }: Recommend
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="hud-title">
           <Swords className="h-4 w-4 text-[#38bdf8]" />
-          추천 빌드
+          {title}
         </h2>
         <span
           className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
@@ -299,7 +305,7 @@ export default function RecommendedBuildPanel({ result, onItemClick }: Recommend
       <div className="mt-5">
         <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold text-slate-300">
           <Gauge className="h-3.5 w-3.5 text-[#38bdf8]" />
-          전투 시뮬레이션
+          전투 시뮬레이션 · 18레벨 추정치
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <KpiGauge
@@ -310,7 +316,7 @@ export default function RecommendedBuildPanel({ result, onItemClick }: Recommend
             icon={<Flame className="h-3.5 w-3.5" />}
           />
           <KpiGauge
-            label="지속 DPS"
+            label="15초 지속 DPS"
             value={lo.expectedSustainedDps}
             max={1500}
             color="#f59e0b"

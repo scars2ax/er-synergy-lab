@@ -32,7 +32,7 @@ export default function CharacterHero({
     { label: "체력", value: fmt(bs.maxHp), Icon: Heart, color: "#34d399" },
     { label: "공격력", value: fmt(bs.attackPower), Icon: Swords, color: "#fb7185" },
     { label: "방어력", value: fmt(bs.defense), Icon: Shield, color: "#60a5fa" },
-    { label: "공속", value: fmt(bs.attackSpeed, 2), Icon: Gauge, color: "#fbbf24" },
+    { label: "공속", value: fmt(bs.attackSpeed + (character.weaponAttackSpeed?.[weaponType] ?? 0), 3), Icon: Gauge, color: "#fbbf24" },
     { label: "이속", value: fmt(bs.moveSpeed, 2), Icon: Footprints, color: "#38bdf8" },
   ];
   const patch = character.patchChange ? PATCH_CHANGE_META[character.patchChange] : null;

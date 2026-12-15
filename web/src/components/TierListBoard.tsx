@@ -17,8 +17,7 @@ import {
 export interface TierListBoardProps {
   tierListBySlot: Record<ItemSlot, RankedItem[]>;
   allRankedItems: RankedItem[];
-  gradeFilter: "high" | "all"; // "high" = 신화+전설
-  onGradeFilterChange: (g: "high" | "all") => void;
+  gradeLabel: string;
   onItemClick: (ranked: RankedItem) => void;
   /** item codes currently in the recommended loadout — show a small cyan "추천" star marker */
   recommendedCodes: number[];
@@ -131,7 +130,7 @@ function ItemTile({
         role="tooltip"
         className={cx(
           "pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 opacity-0 transition duration-150 md:block",
-          "group-hover:visible group-hover:opacity-100",
+          "group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100",
         )}
       >
         <div className="rounded-xl border border-[#24304a] bg-[#0b1120]/95 p-3 shadow-2xl shadow-black/60 backdrop-blur">
@@ -171,6 +170,9 @@ function ItemTile({
               );
             })}
           </div>
+          {ranked.adaptiveLabelKo && (
+            <p className="mt-2 text-xs font-bold text-violet-300">{ranked.adaptiveLabelKo}</p>
+          )}
           {ranked.reasonsKo[0] && (
             <p className="mt-2.5 border-t border-[#24304a] pt-2 text-[11px] leading-snug text-slate-300">
               {ranked.reasonsKo[0]}
@@ -185,8 +187,7 @@ function ItemTile({
 export default function TierListBoard({
   tierListBySlot,
   allRankedItems,
-  gradeFilter,
-  onGradeFilterChange,
+  gradeLabel,
   onItemClick,
   recommendedCodes,
   focusSlot,
@@ -204,14 +205,13 @@ export default function TierListBoard({
     const source = tab === "all" ? allRankedItems : (tierListBySlot[tab] ?? []);
     const q = query.trim().toLowerCase();
     return source
-      .filter((r) => (gradeFilter === "high" ? r.item.grade !== "Epic" : true))
       .filter((r) => {
         if (!q) return true;
         return r.item.nameKo.toLowerCase().includes(q) || r.item.nameEn.toLowerCase().includes(q);
       })
       .slice()
       .sort((a, b) => b.score - a.score);
-  }, [tab, allRankedItems, tierListBySlot, gradeFilter, query]);
+  }, [tab, allRankedItems, tierListBySlot, query]);
 
   const byTier = useMemo(() => {
     const map: Record<TierRank, RankedItem[]> = { S: [], A: [], B: [], C: [], D: [] };
@@ -221,11 +221,10 @@ export default function TierListBoard({
 
   const slotCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 };
-    const pass = (r: RankedItem) => (gradeFilter === "high" ? r.item.grade !== "Epic" : true);
-    counts.all = allRankedItems.filter(pass).length;
-    for (const s of SLOT_ORDER) counts[s] = (tierListBySlot[s] ?? []).filter(pass).length;
+    counts.all = allRankedItems.length;
+    for (const s of SLOT_ORDER) counts[s] = (tierListBySlot[s] ?? []).length;
     return counts;
-  }, [allRankedItems, tierListBySlot, gradeFilter]);
+  }, [allRankedItems, tierListBySlot]);
 
   const tabs: { id: Tab; label: string; Icon: typeof Sword }[] = [
     { id: "all", label: "전체", Icon: LayoutGrid },
@@ -244,31 +243,7 @@ export default function TierListBoard({
           <p className="hud-sub mt-0.5">선택한 실험체·빌드 기준 시너지 점수로 정렬 · 아이템을 눌러 상세 분석</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {/* grade segmented control */}
-          <div role="radiogroup" aria-label="등급 필터" className="flex rounded-lg border border-[#24304a] bg-[#090d16] p-0.5">
-            {(
-              [
-                { id: "high", label: "신화+전설" },
-                { id: "all", label: "전체" },
-              ] as const
-            ).map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                role="radio"
-                aria-checked={gradeFilter === g.id}
-                onClick={() => onGradeFilterChange(g.id)}
-                className={cx(
-                  "rounded-md px-3 py-1 text-xs font-bold transition",
-                  gradeFilter === g.id
-                    ? "bg-sky-400 text-[#04121f] shadow-[0_0_12px_-2px_rgba(56,189,248,.7)]"
-                    : "text-slate-400 hover:text-slate-200",
-                )}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
+          <a href="#grade-filter" className="text-xs font-bold text-sky-300 hover:underline">{gradeLabel} · 등급 변경 ↑</a>
           {/* search */}
           <label className="relative flex items-center">
             <Search size={14} className="pointer-events-none absolute left-2.5 text-slate-500" />

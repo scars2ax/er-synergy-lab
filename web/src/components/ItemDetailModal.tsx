@@ -89,7 +89,7 @@ export default function ItemDetailModal({ ranked, previousItem, patchNotes, onCl
 
   const matchedNotes = useMemo(() => {
     if (!item || !patchNotes) return [];
-    return patchNotes.filter((n) => n.targetCode === item.code || n.targetNameKo === item.nameKo);
+    return patchNotes.filter((n) => n.targetCode != null ? n.targetCode === item.code : n.targetNameKo === item.nameKo);
   }, [item, patchNotes]);
 
   if (!ranked || !item) return null;
@@ -205,9 +205,12 @@ export default function ItemDetailModal({ ranked, previousItem, patchNotes, onCl
           {/* stats */}
           {statRows.length > 0 && (
             <section>
-              <SectionTitle icon={<Zap size={14} />}>능력치</SectionTitle>
+              <SectionTitle icon={<Zap size={14} />}>능력치 · 18레벨 기준</SectionTitle>
+              {ranked.adaptiveLabelKo && (
+                <p className="mb-2 text-sm font-bold text-violet-300">{ranked.adaptiveLabelKo}</p>
+              )}
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {statRows.map((r) => {
+                {statRows.filter(r => r.key !== "adaptiveForce" || r.changed).map((r) => {
                   const up = r.changed && r.prev !== undefined && r.cur > r.prev;
                   const color = up ? "#22c55e" : "#ef4444";
                   return (
@@ -215,7 +218,7 @@ export default function ItemDetailModal({ ranked, previousItem, patchNotes, onCl
                       key={r.key}
                       className="flex items-center justify-between gap-2 rounded-lg border border-[#24304a] bg-[#101726] px-3 py-1.5 text-xs"
                     >
-                      <span className="text-slate-400">{STAT_LABEL_KO[r.key]}</span>
+                      <span className="text-slate-400">{STAT_LABEL_KO[r.key]}{item.uniqueStats?.includes(r.key) && " (고유)"}</span>
                       {r.changed && r.prev !== undefined ? (
                         <span className="flex items-center gap-1 tabular-nums">
                           <span className="text-slate-500 line-through">{formatStat(r.key, r.prev)}</span>

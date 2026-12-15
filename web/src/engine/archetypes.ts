@@ -5,9 +5,9 @@ export const ARCHETYPE_PRESETS: ArchetypeDefinition[] = [
     id: "hp_amp_bruiser", nameKo: "체력+스증 브루저", shortLabelKo: "체력스증",
     taglineKo: "체력 계수와 보호막을 살려 전선을 유지합니다.", badgeColor: "#34d399",
     combatStyle: "bruiser", fightDurationSec: 11, aaPerRotation: 4, skillRotations: 2,
-    statWeights: { maxHp: 1, skillAmp: .77, defense: .86, cooldownReduction: .67,
+    statWeights: { maxHp: 1, skillAmp: 1, defense: .4, cooldownReduction: .55,
       skillAmpRatio: .36, tenacity: .42, lifeSteal: .36, attackSpeedRatio: .17 },
-    passiveTagWeights: { radiance: 1, corruption: .87, cc_enhance: .88, shield_boost: 1,
+    passiveTagWeights: { on_hit: .95, corruption: 1.4, cc_enhance: 1, shield_boost: .65,
       healing_reduction: .55, thorns: .55 },
     preferredTraitTags: ["bruiser", "tank", "cc", "shield", "melee"],
   },
@@ -70,7 +70,46 @@ export const ARCHETYPE_PRESETS: ArchetypeDefinition[] = [
       healing_reduction: .63, shield_boost: .61 },
     preferredTraitTags: ["sustained", "sustain", "lifesteal", "bruiser", "melee"],
   },
+  {
+    id: "pure_tank", nameKo: "퓨어 탱커", shortLabelKo: "퓨어 탱커",
+    taglineKo: "최대 체력과 방어력, 보호막을 우선해 아군을 지킵니다.", badgeColor: "#60a5fa",
+    combatStyle: "bruiser", fightDurationSec: 14, aaPerRotation: 3, skillRotations: 3,
+    statWeights: { maxHp: 1, defense: 1, tenacity: .9, cooldownReduction: .65, hpRegenRatio: .42 },
+    passiveTagWeights: { radiance: 1, thorns: 1, shield_boost: 1, cc_enhance: .9 },
+    preferredTraitTags: ["tank", "shield", "cc"],
+  },
 ];
+
+export function scalingProfile(character: CharacterData) {
+  const hasAdScaling = character.skills.some(s => s.attackPowerCoeff > 0 || (s.protection?.attackPower ?? 0) > 0);
+  const hasHpScaling = character.skills.some(s => s.maxHpCoeff > 0 || (s.protection?.missingHp ?? 0) > 0 ||
+    s.protection?.maxHpByRank?.some(v => v > 0));
+  const hasAmpScaling = character.skills.some(s => s.skillAmpCoeff > 0 || (s.protection?.skillAmp ?? 0) > 0);
+  return { hasAdScaling, hasHpScaling, hasAmpScaling, isPureSkillAmp: hasAmpScaling && !hasAdScaling };
+}
+
+export function usesSkillAmp(character: CharacterData, archetype: ArchetypeDefinition): boolean {
+  switch (archetype.id) {
+    case "hp_amp_bruiser": case "full_skill_amp": case "as_skill_amp": case "cdr_utility": return true;
+    case "crit_aa": case "pen_assassin": return false;
+    default: {
+      const profile = scalingProfile(character);
+      return profile.isPureSkillAmp || (profile.hasAmpScaling &&
+        (archetype.statWeights.skillAmp ?? 0) > (archetype.statWeights.attackPower ?? 0));
+    }
+  }
+}
+
+export function specialize(character: CharacterData, archetype: ArchetypeDefinition): ArchetypeDefinition {
+  const statWeights = { ...archetype.statWeights };
+  const profile = scalingProfile(character);
+  if (usesSkillAmp(character, archetype)) {
+    if (!profile.hasAdScaling) statWeights.attackPower = 0;
+  } else if (!profile.hasAmpScaling) {
+    statWeights.skillAmp = statWeights.skillAmpRatio = 0;
+  }
+  return { ...archetype, statWeights };
+}
 
 export function getCharacterArchetypes(character: CharacterData): ArchetypeDefinition[] {
   const presets = new Map<string, ArchetypeDefinition>(
@@ -90,7 +129,7 @@ export function getCharacterArchetypes(character: CharacterData): ArchetypeDefin
       passiveTagWeights: { ...preset.passiveTagWeights, ...override.passiveTagBoosts },
     }];
   });
-  return [...featured, ...presets.values()];
+  return [...featured, ...presets.values()].map(a => specialize(character, mergeCustomWeights(a)));
 }
 
 export function mergeCustomWeights(

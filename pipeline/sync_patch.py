@@ -99,19 +99,30 @@ def apply_open_api(snapshot: dict[str, Any]) -> bool:
         "cooldownReduction": "cooldownReduction", "moveSpeed": "moveSpeed",
     }
     rows = {r.get("code"): r for t in tables.values() for r in t}
+    level_stats = {r["code"]: r.get("levelStats", []) for r in seed_data.RAW_ITEMS}
     touched = 0
     for item in snapshot["items"]:
         row = rows.get(item["code"])
         if not row:
             continue
         for stat, field in field_map.items():
+            # Keep both parts of adaptive items from the same tooltip. Open API tables
+            # can expose an AD equivalent and split rank growth from the flat line.
+            if "adaptiveForce" in item["stats"] and stat in ("attackPower", "skillAmp"):
+                continue
             v = row.get(field)
+            growth = row.get(field + "ByLevel", row.get(field + "PerLevel", 0))
+            if stat in level_stats.get(item["code"], []) and not growth:
+                continue  # flat-only responses cannot replace a level-18 total
+            if growth and isinstance(v, (int, float)):
+                v += 18 * growth
             if isinstance(v, (int, float)) and v and stat in item["stats"]:
                 item["stats"][stat] = v / 100 if stat in ("cooldownReduction", "attackSpeedRatio", "criticalStrikeChance") and v > 1 else v
                 touched += 1
     log.info("Open API refreshed %d item stats", touched)
-    snapshot["dataSource"] = "official_api"
-    return True
+    if touched:
+        snapshot["dataSource"] = "official_api"
+    return bool(touched)
 
 
 def apply_live_patch_notes(snapshots: dict[str, dict[str, Any]], live: dict[str, Any]) -> str | None:

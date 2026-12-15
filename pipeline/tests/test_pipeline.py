@@ -26,13 +26,14 @@ OFFLINE = os.environ.get("ER_OFFLINE") == "1"
 
 SLOTS = {"Weapon", "Chest", "Head", "Arm", "Leg"}
 GRADES = {"Epic", "Legend", "Mythic"}
-WEAPONS = {"Axe", "Pistol", "Glove", "AssaultRifle", "Bat", "TwoHandSword", "Arcana", "Whip", "Dagger", "SniperRifle"}
+WEAPONS = {"Axe", "Pistol", "Glove", "AssaultRifle", "Bat", "TwoHandSword", "Arcana", "Whip", "Dagger", "OneHandSword", "DualSword", "Tonfa", "SniperRifle"}
 TRAIT_GROUPS = {"Havoc", "Chaos", "Fortification", "Support"}
 TRAIT_GROUP_KO = {"Havoc": "파괴", "Chaos": "카오스", "Fortification": "저항", "Support": "지원"}
 STAT_KEYS = {
     "attackPower", "skillAmp", "skillAmpRatio", "attackSpeedRatio", "criticalStrikeChance", "maxHp", "defense",
     "cooldownReduction", "penetrationDefense", "penetrationDefenseRatio", "moveSpeed", "lifeSteal", "hpRegenRatio",
-    "tenacity", "attackRange",
+    "tenacity", "attackRange", "adaptiveForce", "vision", "basicLifeSteal", "moveSpeedRatio",
+    "criticalDamage", "healingRatio", "ultimateCdr", "tacticalCdr",
 }
 PASSIVE_TAGS = {
     "intent", "corruption", "curse", "swift_strides", "fervor", "healing_reduction", "thorns", "radiance", "smite",
@@ -135,7 +136,7 @@ def test_estelle_archetypes(snap):
     est = next(c for c in snap["characters"] if c["nameEn"] == "Estelle")
     assert est["code"] == 55 and est["defaultWeapon"] == "Axe" and est["weaponTypes"] == ["Axe"]
     labels = [a["labelKo"] for a in est["recommendedArchetypes"]]
-    assert labels == ["체력+스증 정석 탱브루저", "풀스증 누킹 에스텔", "공속스증 지속딜 에스텔", "쿨감 극대화 유틸"]
+    assert labels == ["체력+스증 브루저", "풀스증 누킹 에스텔", "공속스증 지속딜 에스텔", "쿨감 극대화 유틸"]
     assert est["skills"][1]["iconUrl"].endswith("SkillIcon_1055200.png")
 
 
@@ -281,3 +282,68 @@ def test_every_image_url_is_http_200(version):
     snap = json.loads((DATA_DIR / f"patch-{version}.json").read_text(encoding="utf-8"))
     res = asset_resolver.verify_assets(snap)
     assert res["total"] > 300 and res["failed"] == {}, res["failed"]
+
+def test_lumia_recipes_and_adaptive_stats(snap):
+    by_id = {i["code"]: i for i in snap["items"]}
+    assert [i["code"] for i in by_id.values() if i["nameKo"] == "이단심판관"] == [202526]
+    for item in by_id.values():
+        materials = set(item["materialCodes"])
+        assert materials and (401401 in materials) == (item["grade"] == "Mythic")
+        if materials.intersection({401208, 401209, 401304, 401403}) and 401401 not in materials:
+            assert item["grade"] == "Legend"
+        assert not any(p["nameKo"] == "적응형 능력치" for p in item["passives"])
+    assert by_id[202526]["grade"] == "Legend"
+    assert by_id[202526]["stats"] == dict(defense=30, skillAmp=120, cooldownReduction=.15)
+    assert by_id[105702]["grade"] == by_id[204413]["grade"] == "Mythic"
+    assert by_id[105502]["stats"]["adaptiveForce"] == 59
+    assert by_id[105502]["stats"]["attackPower"] == 50
+    assert by_id[204503]["stats"]["adaptiveForce"] == 12
+    assert "attackPower" not in by_id[204503]["stats"]
+    assert by_id[201411]["stats"]["moveSpeedRatio"] == .03
+
+
+def test_scaling_profiles(snap):
+    chars = {c["code"]: c["skills"] for c in snap["characters"]}
+    for code in (55, 58, 42, 64):
+        assert all(s["attackPowerCoeff"] == 0 for s in chars[code])
+    assert chars[55][1]["maxHpCoeff"] == .05
+    assert chars[55][2]["maxHpCoeff"] == 0 and chars[55][2]["targetMaxHpCoeff"] == .03
+    for code, index in [(2, 3), (7, 2), (22, 0), (42, 2)]:
+        skill = chars[code][index]
+        assert not any(skill["baseDamage"]) and not skill["attackPowerCoeff"] and not skill["skillAmpCoeff"]
+    assert chars[7][1]["skillAmpCoeff"] == .85 and chars[7][1]["attackPowerCoeff"] == .90
+    assert chars[7][1]["baseDamage"] == [90, 130, 170, 210, 250]
+    assert chars[1][1]["attackPowerCoeff"] == .4 and chars[1][1]["targetCurrentHpByRank"] == [.06] * 5
+    assert chars[1][4]["attackSpeedBuff"][-1] == (.4 if snap["patchVersion"] == "13.3" else .3)
+    assert chars[55][4]["protection"]["missingHp"] == .25
+    assert chars[7][1]["bonusAdOnly"] and chars[7][1]["cooldown"] == [7, 6.5, 6, 5.5, 5]
+    assert chars[2][1]["skillAmpCoeff"] and chars[2][1]["attackPowerCoeff"]
+    for code in (1, 22):
+        assert all(s["skillAmpCoeff"] == 0 for s in chars[code])
+        assert all(s["attackPowerCoeff"] > 0 for s in chars[code][1:])
+
+
+def test_api_does_not_overwrite_resolved_adaptive_or_per_level_stats(monkeypatch):
+    snap = seed_data.build_seed_snapshot("13.3")
+    monkeypatch.setattr(er_api, "get_api_key", lambda: "test")
+    monkeypatch.setattr(er_api, "get_data_table", lambda _: [
+        {"code": 105502, "attackPower": 109}, {"code": 202526, "skillAmp": 30, "skillAmpByLevel": 5}])
+    sync_patch.apply_open_api(snap)
+    by_id = {i["code"]: i for i in snap["items"]}
+    assert by_id[105502]["stats"]["attackPower"] == 50
+    assert by_id[202526]["stats"]["skillAmp"] == 120
+
+
+def test_importer_normalizes_tooltips():
+    from import_items import parse_stats
+    assert parse_stats("공격력 +50\n공격력 +59 또는 스킬 증폭 +118") == {"attackPower": 50, "adaptiveForce": 59}
+    assert parse_stats("스킬 증폭 +30\n레벨 당 스킬 증폭 +5~100") == {"skillAmp": 120}
+    with pytest.raises(ValueError):
+        parse_stats("공격력 +30 또는 스킬 증폭 +70")
+
+
+def test_unique_and_corruption_stats(snap):
+    items = {i["code"]: i for i in snap["items"]}
+    assert items[201503]["uniqueStats"] == ["skillAmpRatio"]
+    assert not items[204405].get("uniqueStats")
+    assert items[201507]["passives"][0]["corruption"] == dict(base=.013, amp=.00002, seconds=3)

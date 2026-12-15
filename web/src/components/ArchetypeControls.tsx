@@ -24,6 +24,7 @@ const ID_EMOJI: Record<string, string> = {
   full_skill_amp: "🔥",
   as_skill_amp: "⚡",
   cdr_utility: "❄️",
+  pure_tank: "🏰",
   hp_amp_bruiser: "🛡️",
   crit_aa: "🎯",
   pen_assassin: "🗡️",
@@ -171,13 +172,13 @@ export default function ArchetypeControls({
 
   // Engine weights are absolute 0..1 values — show them as-is so moving one slider never rescales the others.
   const displayed = useMemo(() => {
-    const src = customWeights ?? effectiveWeights;
+    const src = effectiveWeights;
     const out: Weights = {};
     for (const [k, v] of Object.entries(src) as [StatKey, number | undefined][]) {
       if (typeof v === "number" && Number.isFinite(v)) out[k] = Math.min(1, Math.max(0, v));
     }
     return out;
-  }, [customWeights, effectiveWeights]);
+  }, [effectiveWeights]);
   const isCustom = customWeights !== null;
 
   const handleSlider = (keys: StatKey[], value: number) => {

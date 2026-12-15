@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import {
   evaluateBuild,
   getCharacterArchetypes,
+  scalingProfile,
   type PatchSnapshot,
 } from "../index";
 
@@ -25,7 +26,10 @@ describe("End-to-End Real Patch 13.3 / 13.2 Integration", () => {
       const archetypes = getCharacterArchetypes(char);
       expect(archetypes.length).toBeGreaterThan(0);
 
-      for (const arch of archetypes.slice(0, 3)) {
+      expect(archetypes[0].isMetaDefault).toBe(true);
+      const profile = scalingProfile(char);
+      expect(profile.isPureSkillAmp).toBe(["Estelle", "Haze", "Bianca", "Vanya"].includes(char.nameEn));
+      for (const arch of archetypes) {
         const res = evaluateBuild({
           snapshot: snap133,
           previousSnapshot: snap132,
@@ -98,8 +102,35 @@ describe("End-to-End Real Patch 13.3 / 13.2 Integration", () => {
       );
     }
 
-    // Distinctness checks
     const slots = ["Weapon", "Chest", "Head", "Arm", "Leg"] as const;
+    for (const r of [resHp, resFull, resAs]) {
+      expect(r.allRankedItems.every(({item}) => item.grade === "Legend")).toBe(true);
+      expect(r.archetype.statWeights.attackPower).toBeLessThanOrEqual(.02);
+      for (const slot of slots) {
+        const item = r.recommendedLoadout[slot]!.item;
+        expect(item.grade).toBe("Legend");
+        const penBoots = r === resFull && slot === "Leg" && !item.stats.attackPower && item.stats.penetrationDefense;
+        expect(item.stats.skillAmp || item.stats.adaptiveForce || penBoots, item.nameKo).toBeTruthy();
+      }
+      console.log(r.archetype.nameKo, "후반 혈템 후보", r.mythicUpgrades.map(({slot, upgrade, scoreDiff}) =>
+        [slot, upgrade.item.nameKo, scoreDiff > 0 ? "+" + scoreDiff : scoreDiff].join(" ")).join(" | "));
+      expect(r.mythicUpgrades).toHaveLength(5);
+      for (const {slot, legend, upgrade, scoreDiff} of r.mythicUpgrades) {
+        expect(legend.item.code).toBe(r.recommendedLoadout[slot]?.item.code);
+        expect(upgrade.item.grade).toBe("Mythic");
+        expect(upgrade.item.slot).toBe(slot);
+        expect(scoreDiff).toBeCloseTo(upgrade.score - legend.score, 2);
+      }
+    }
+    expect(resHp.recommendedLoadout.Weapon?.item.nameKo).toBe("네플리온");
+    expect(["성법의", "레버넌트"]).toContain(resHp.recommendedLoadout.Chest?.item.nameKo);
+    expect(resHp.recommendedLoadout.Head?.item.nameKo).toBe("우주 비행사의 헬멧");
+    expect(resHp.recommendedLoadout.Arm?.item.nameKo).toBe("요명월");
+    expect(resHp.recommendedLoadout.totalStats.maxHp).toBeGreaterThanOrEqual(400);
+    expect(resFull.recommendedLoadout.totalStats.penetrationDefenseRatio).toBeGreaterThan(0);
+    expect(resAs.recommendedLoadout.totalStats.attackSpeedRatio).toBeGreaterThan(.7);
+
+    // Distinctness checks
     const hpCodes = slots.map((s) => resHp.recommendedLoadout[s]?.item.code).join(",");
     const fullCodes = slots.map((s) => resFull.recommendedLoadout[s]?.item.code).join(",");
     const asCodes = slots.map((s) => resAs.recommendedLoadout[s]?.item.code).join(",");
@@ -115,8 +146,41 @@ describe("End-to-End Real Patch 13.3 / 13.2 Integration", () => {
     expect(resAs.recommendedLoadout.totalStats.attackSpeedRatio ?? 0).toBeGreaterThan(
       resFull.recommendedLoadout.totalStats.attackSpeedRatio ?? 0
     );
+    expect(resFull.recommendedLoadout.expectedComboDamage).toBeGreaterThan(resHp.recommendedLoadout.expectedComboDamage);
+    expect(resAs.recommendedLoadout.expectedSustainedDps).toBeGreaterThan(resFull.recommendedLoadout.expectedSustainedDps);
+    expect(resHp.recommendedLoadout.effectiveHp).toBeGreaterThan(resAs.recommendedLoadout.effectiveHp);
+    expect(resAs.recommendedLoadout.Leg?.adaptiveLabelKo).toBe("적응형 능력치 +12 (스증 +24 적용)");
+    expect(resAs.recommendedLoadout.activePassives.some(p => p.tags.includes("fervor"))).toBe(true);
     expect(resHp.recommendedLoadout.expectedComboDamage).toBeGreaterThan(0);
     expect(resFull.recommendedLoadout.expectedComboDamage).toBeGreaterThan(0);
     expect(resAs.recommendedLoadout.expectedSustainedDps).toBeGreaterThan(0);
   });
+});
+
+describe("tier and loadout grade scopes", () => {
+  const character = snap133.characters.find(c => c.nameEn === "Estelle")!;
+  const slots = ["Weapon", "Chest", "Head", "Arm", "Leg"] as const;
+  const filters = {
+    legend: ["Legend"], includeMythic: ["Legend", "Mythic"], mythic: ["Mythic"], all: ["Epic", "Legend", "Mythic"]
+  };
+  for (const gradeFilter of Object.keys(filters) as (keyof typeof filters)[]) {
+    it(`keeps ${gradeFilter} consistent across the tier list, core, upgrades, and patch movers`, () => {
+      for (const archetype of getCharacterArchetypes(character).slice(0, 4)) {
+        const result = evaluateBuild({snapshot: snap133, previousSnapshot: snap132, character, weaponType: "Axe", archetype, gradeFilter});
+        expect(new Set(result.allRankedItems.map(r => r.item.grade))).toEqual(new Set(filters[gradeFilter]));
+        const equipped = slots.map(slot => result.recommendedLoadout[slot]!.item);
+        expect(equipped.every(i => filters[gradeFilter].includes(i.grade))).toBe(true);
+        if (gradeFilter !== "mythic") expect(equipped.filter(i => i.grade === "Mythic").length).toBeLessThanOrEqual(1);
+        expect(result.topPatchMovers.every(m => filters[gradeFilter].includes(m.item.grade))).toBe(true);
+        for (const r of result.allRankedItems) {
+          const stats = r.item.stats;
+          if (stats.attackPower && !stats.skillAmp && !stats.adaptiveForce) {
+            expect(r.score).toBeLessThan(70);
+            expect(equipped).not.toContain(r.item);
+          }
+        }
+        expect(result.mythicUpgrades.every(u => u.legend.item.grade === "Legend" && u.upgrade.item.grade === "Mythic")).toBe(true);
+      }
+    });
+  }
 });

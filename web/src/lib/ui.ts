@@ -1,3 +1,4 @@
+import { GRADE_LABELS_KO, STAT_LABELS_KO } from "@/engine/labels";
 import type { ItemGrade, ItemSlot, StatKey, TraitGroup, WeaponType, SkillKey } from "@/engine";
 
 export type TierRank = "S" | "A" | "B" | "C" | "D";
@@ -23,11 +24,7 @@ export const SLOT_EMOJI: Record<ItemSlot, string> = {
   Leg: "👢",
 };
 
-export const GRADE_LABEL_KO: Record<ItemGrade, string> = {
-  Mythic: "신화",
-  Legend: "전설",
-  Epic: "영웅",
-};
+export const GRADE_LABEL_KO = GRADE_LABELS_KO;
 
 export const GRADE_COLOR: Record<ItemGrade, string> = {
   Mythic: "#ef4444",
@@ -67,7 +64,7 @@ export const TRAIT_GROUP_COLOR: Record<TraitGroup, string> = {
 };
 
 export const WEAPON_LABEL_KO: Record<WeaponType, string> = {
-  Axe: "도끼",
+  Axe: "도끼", OneHandSword: "단검", DualSword: "쌍검", Tonfa: "톤파",
   Pistol: "권총",
   Glove: "글러브",
   AssaultRifle: "돌격소총",
@@ -91,25 +88,11 @@ export const SKILL_KEY_COLOR: Record<SkillKey, string> = {
   R: "#f43f5e",
 };
 
-export const STAT_LABEL_KO: Record<StatKey, string> = {
-  attackPower: "공격력",
-  skillAmp: "스킬 증폭",
-  skillAmpRatio: "스킬 증폭 %",
-  attackSpeedRatio: "공격 속도",
-  criticalStrikeChance: "치명타 확률",
-  maxHp: "최대 체력",
-  defense: "방어력",
-  cooldownReduction: "쿨다운 감소",
-  penetrationDefense: "방어 관통",
-  penetrationDefenseRatio: "방어 관통 %",
-  moveSpeed: "이동 속도",
-  lifeSteal: "모든 피해 흡혈",
-  hpRegenRatio: "체력 재생",
-  tenacity: "방해 효과 저항",
-  attackRange: "사거리",
-};
+export const STAT_LABEL_KO = STAT_LABELS_KO;
 
 export const STAT_SHORT_KO: Record<StatKey, string> = {
+  adaptiveForce: "적응형", moveSpeedRatio: "이속%", vision: "시야", basicLifeSteal: "생흡",
+  criticalDamage: "치피", healingRatio: "회복", ultimateCdr: "궁 쿨감", tacticalCdr: "전술 쿨감",
   attackPower: "공격",
   skillAmp: "스증",
   skillAmpRatio: "스증%",
@@ -128,6 +111,7 @@ export const STAT_SHORT_KO: Record<StatKey, string> = {
 };
 
 const RATIO_STATS = new Set<StatKey>([
+  "moveSpeedRatio", "basicLifeSteal", "criticalDamage", "healingRatio", "ultimateCdr", "tacticalCdr",
   "skillAmpRatio",
   "attackSpeedRatio",
   "criticalStrikeChance",

@@ -18,10 +18,11 @@ export function applyPatchDiff(
 
     const scoreDiff = round(entry.score - prior.score);
     // Positive rank movement means the item climbed toward rank one.
-    const rankDiff = prior.rankInSlot - entry.rankInSlot;
+    const rankDiff = prior.item.slot === entry.item.slot ? prior.rankInSlot - entry.rankInSlot : 0;
     entry.patchDelta = { scoreDiff, rankDiff, prevTier: prior.tier };
     if (scoreDiff !== 0 || rankDiff !== 0 || prior.tier !== entry.tier) {
       const changes = [];
+      if (prior.adaptiveLabelKo !== entry.adaptiveLabelKo && entry.adaptiveLabelKo) changes.push(entry.adaptiveLabelKo);
       if (scoreDiff) changes.push(`점수 ${scoreDiff > 0 ? "+" : ""}${scoreDiff}`);
       if (rankDiff) changes.push(`${Math.abs(rankDiff)}계단 ${rankDiff > 0 ? "상승" : "하락"}`);
       if (prior.tier !== entry.tier) changes.push(`${prior.tier} → ${entry.tier}`);

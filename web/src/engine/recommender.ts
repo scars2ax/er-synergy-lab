@@ -29,6 +29,9 @@ export function recommendSkills(
     const sustainedWeave = resetValue * (archetype.statWeights.attackSpeedRatio ?? 0);
     const priority = marginal * (1 + .23 * sustainedWeave) + cooldownDrop * (5 + 12 * utilityWeight);
     let reasonKo = `1랭크 대비 ${skill.key === "R" || skill.key === "P" ? 3 : 5}랭크 전투 기여 +${Math.round(marginal)}점`;
+    if (skill.skillAmpCoeff) reasonKo += ` · 스증 ${round(skill.skillAmpCoeff * 100)}%`;
+    if (skill.maxHpCoeff) reasonKo += ` · 최대 체력 ${round(skill.maxHpCoeff * 100)}%`;
+    if (skill.attackPowerCoeff) reasonKo += ` · ${skill.bonusAdOnly ? "추가 " : ""}공격력 ${round(skill.attackPowerCoeff * 100)}%`;
     if (sustainedWeave > 1) reasonKo += " · 강화 평타 연계";
     if (skill.hasShieldOrHeal && utilityWeight >= .7) reasonKo += " · 보호막·회복 활용";
     else if (skill.hasCc && utilityWeight >= .7) reasonKo += " · 군중 제어 활용";
@@ -73,7 +76,7 @@ export function recommendTraits(
   const ranked: RankedTrait[] = traits.map((trait) => {
     const tags = new Set(trait.playstyleTags);
     const matchingTags = [...tags].filter((tag) => preferredTags.has(tag));
-    const statFit = STAT_KEYS.map((key) => ({
+    const statFit = STAT_KEYS.filter(key => key !== "adaptiveForce").map((key) => ({
       key, weight: (trait.statAffinities[key] ?? 0) * (archetype.statWeights[key] ?? 0),
     })).sort((a, b) => b.weight - a.weight);
     const activeSynergies = [...new Set(trait.passiveSynergies)].filter((tag) => activeTags.has(tag));
