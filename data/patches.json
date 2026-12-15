@@ -1,0 +1,17 @@
+{
+  "latest": "13.3",
+  "patches": [
+    {
+      "version": "13.3",
+      "releaseDate": "2026-12-10",
+      "sourceTitle": "2026.12.10 - 13.3 패치노트",
+      "file": "patch-13.3.json"
+    },
+    {
+      "version": "13.2",
+      "releaseDate": "2026-11-26",
+      "sourceTitle": "2026.11.26 - 13.2 패치노트",
+      "file": "patch-13.2.json"
+    }
+  ]
+}
