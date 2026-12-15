@@ -121,7 +121,7 @@ function ArchetypeCard({
             className="rounded-full px-2 py-0.5 text-[10px] font-black"
             style={{ color: "#0b1120", background: "linear-gradient(90deg,#fde047,#f59e0b)" }}
           >
-            정석 메타
+            기본 추천
           </span>
         ) : (
           <span className="rounded-full border border-[#24304a] px-2 py-0.5 text-[10px] font-bold text-slate-400">

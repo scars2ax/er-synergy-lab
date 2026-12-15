@@ -32,7 +32,8 @@ export function evaluateBuild(params: {
   function rank(patch: PatchSnapshot, allowed: ItemGrade[], subject = character) {
     const eligible = patch.items.filter(item =>
       (item.slot !== "Weapon" || item.weaponType === weaponType) && allowed.includes(item.grade));
-    return rankItems(eligible, { ...subject, defaultWeapon: weaponType }, specialize(subject, weights));
+    const equipped = { ...subject, defaultWeapon: weaponType };
+    return rankItems(eligible, equipped, specialize(equipped, weights));
   }
   const tierListBySlot = rank(snapshot, grades);
   const allRankedItems = ITEM_SLOTS.flatMap(slot => tierListBySlot[slot]);

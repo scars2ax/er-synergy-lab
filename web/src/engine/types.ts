@@ -66,6 +66,7 @@ export interface ItemPassive {
   nameKo: string;
   descriptionKo: string;
   tags: PassiveTag[];
+  requires?: "allyProtection" | "immobilize";
   corruption?: { base: number; amp: number; seconds: number };
   uniqueGroup?: string; // Non-stackable unique passive group ID (e.g. "intent", "healing_reduction")
   powerValue: number;   // 1..10 normalized intrinsic passive strength
@@ -98,16 +99,28 @@ export interface SkillScaling {
   maxHpCoeff: number;           // e.g. 0.08 = 8% max HP
   bonusAdOnly?: boolean;
   basicAttackCoeff?: number;
+  basicAttackByWeapon?: Partial<Record<WeaponType, number>>;
+  followUp?: { nameKo: string; base: number[]; bonusAd?: number; skillAmp?: number };
+  stacksByRank?: number[];
+  extraHitPerAttackSpeed?: number;
+  maxHits?: number;
+  fixedCooldown?: boolean;
+  defenseBuff?: number[];
+  defenseCoeff?: number;        // scales temporary defense, never damage
+  defenseDuration?: number;
   skillAmpByRank?: number[];
   attackPowerByRank?: number[];
   targetMaxHpCoeff?: number;
   targetCurrentHpByRank?: number[];
   attackSpeedBuff?: number[];
-  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number };
-  attackSpeedSynergy: number;   // 0..1 how strongly attack speed amplifies this skill / passive
+  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number; damageDealt?: number; ticks?: number };
+  attackSpeedSynergy: number;   // 0..1 priority hint for AA weaving, never a damage coefficient
   cooldown: number[];           // base cooldown per rank
-  hasCc: boolean;
+  ccType?: "none" | "soft" | "hard";
+  defensiveCcOnly?: boolean;
+  hasCc: boolean;               // legacy display flag, never implies immobilization
   hasShieldOrHeal: boolean;
+  protectsAlly?: boolean;
   isAutoAttackResetOrBuff: boolean;
   hitCount: number;             // multi-hit / tick count in a standard rotation
   tags: string[];               // e.g. ["burst", "sustained", "on_hit", "cc", "tank", "utility"]
@@ -130,6 +143,14 @@ export interface CharacterData {
   weaponTypes: WeaponType[];
   defaultWeapon: WeaponType;
   weaponAttackSpeed?: Partial<Record<WeaponType, number>>;
+  weaponProfiles?: Partial<Record<WeaponType, {
+    attackSpeedRatio: number;
+    basicAttackAmp?: number;
+    skillAmpRatio?: number;
+    skillOrder: string;         // observed levels 1–15, T mapped to P
+    defaultPreset?: ArchetypeId;
+    corePickRates?: Record<number, number>;
+  }>>;
   rangeType: "melee" | "ranged";
   portraitUrl: string;          // CharCommunity
   profileUrl: string;           // CharProfile

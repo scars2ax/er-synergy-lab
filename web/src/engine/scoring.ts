@@ -7,9 +7,21 @@ import type { ArchetypeDefinition, BuildAnalysisResult, CharacterData, ItemData,
 export const ITEM_SLOTS: ItemSlot[] = ["Weapon", "Chest", "Head", "Arm", "Leg"];
 const GRADE_POINTS = { Epic: 0, Legend: 4, Mythic: 7 };
 
+function prefersHpAmp(character: CharacterData, archetype: ArchetypeDefinition) {
+  return usesSkillAmp(character, archetype) && (archetype.id === "hp_amp_bruiser" ||
+    (archetype.id === "sustain_fighter" && scalingProfile(character).isPureSkillAmp));
+}
+
+function canProc(passive: ItemPassive, character: CharacterData) {
+  if (passive.requires === "allyProtection") return character.skills.some(s => s.protectsAlly);
+  if (passive.requires === "immobilize") return character.skills.some(s => s.ccType === "hard");
+  return true;
+}
+
 function passiveValue(passive: ItemPassive, character: CharacterData, archetype: ArchetypeDefinition): number {
   const profile = character.combatProfile;
-  const ccShare = character.skills.filter((skill) => skill.hasCc).length / Math.max(1, character.skills.length);
+  const ccShare = character.skills.filter(s => s.ccType === "hard" && !s.defensiveCcOnly &&
+    s.key !== "R" && s.key !== "P").length / 3;
   const hasProtection = character.skills.some((skill) => skill.hasShieldOrHeal);
   const aaAffinity = .7 + .4 * profile.baseAaWeight + .04 * archetype.aaPerRotation;
   const tagAffinity = {
@@ -73,19 +85,21 @@ export function rankItems(
   const valuePassive = (passive: ItemPassive) => passiveValue(passive, character, archetype);
   const profile = scalingProfile(character);
   const ampBuild = usesSkillAmp(character, archetype);
-  const bruiser = archetype.id === "hp_amp_bruiser";
+  const bruiser = prefersHpAmp(character, archetype);
   const statWeights = archetype.statWeights;
   const durabilityWeight = clamp(.08 + .48 * ((statWeights.maxHp ?? 0) + (statWeights.defense ?? 0)) / 2 +
     .10 * character.combatProfile.baseTankWeight, .08, .64);
   const comboWeight = { burst: .86, sustained: .16, bruiser: .36, utility: .26, aa_dps: .12 }[archetype.combatStyle];
   for (const item of items) {
-    const { active: passives } = resolvePassives(item.passives, valuePassive);
+    const { active: passives } = resolvePassives(item.passives.filter(p => canProc(p, character)), valuePassive);
     const resolved = resolveAdaptive(item.stats, character, archetype);
     // Do not count a weapon's fixed AD a second time as skill affinity via basic attacks.
     const stats = addStats(baseline, ampBuild && !profile.hasAdScaling ? { ...resolved, attackPower: 0 } : resolved);
     const amp = resolved.skillAmp ?? 0;
     const hybrid = amp > 0 && (resolved.maxHp ?? 0) > 0;
-    const mismatch = ampBuild && !profile.hasAdScaling && (resolved.attackPower ?? 0) > 0 && !amp;
+    const offTypeAmp = !ampBuild && !statWeights.skillAmp && amp > 0 &&
+      (!profile.hasAmpScaling || !!character.weaponProfiles?.[character.defaultWeapon]?.basicAttackAmp);
+    const mismatch = offTypeAmp || (ampBuild && !profile.hasAdScaling && (resolved.attackPower ?? 0) > 0 && !amp);
     const adaptive = item.stats.adaptiveForce;
     const adaptiveLabelKo = adaptive ? `적응형 능력치 +${adaptive} (${ampBuild ? "스증 +" + 2 * adaptive : "공격력 +" + adaptive} 적용)` : undefined;
     const weight = (key: keyof Stats) => {
@@ -126,7 +140,8 @@ export function rankItems(
       .map(({ key }) => STAT_LABELS_KO[key]);
     const reasonsKo = [aligned.length ? `${aligned.join(" · ")}: ${archetype.shortLabelKo} 우선 능력치`
       : `${archetype.shortLabelKo} 우선 능력치 기여가 낮습니다.`];
-    if (mismatch) reasonsKo.unshift("공격력 계수가 없는 스킬에 맞지 않아 추천에서 제외합니다.");
+    if (offTypeAmp) reasonsKo.unshift("기본 공격 빌드에서 스킬 증폭 장비를 제외합니다.");
+    else if (mismatch) reasonsKo.unshift("공격력 계수가 없는 스킬에 맞지 않아 추천에서 제외합니다.");
     else if (bruiser && !amp) reasonsKo.unshift("스킬 증폭이 없어 체력+스증 빌드 점수가 낮습니다.");
     else if (synergy) reasonsKo[0] = (bruiser ? "체력과 스킬 증폭" : "공속·기본 공격 효과와 스킬 증폭") +
       `을 함께 챙겨 +${synergy}점`;
@@ -168,10 +183,11 @@ export function assembleRecommendedBuild(
   singleBloodSample = false,
 ): BuildAnalysisResult["recommendedLoadout"] {
   const selected: Record<ItemSlot, RankedItem | null> = { Weapon: null, Chest: null, Head: null, Arm: null, Leg: null };
+  const preferAmp = prefersHpAmp(character, archetype);
   const choices = (slot: ItemSlot, bloodSlot: ItemSlot | null) => {
     const compatible = tierListBySlot[slot].filter(r => !r.mismatch &&
       (!singleBloodSample || (r.item.grade === "Mythic") === (slot === bloodSlot)));
-    if (archetype.id !== "hp_amp_bruiser") return compatible;
+    if (!preferAmp) return compatible;
     const offensive = compatible.filter(({item}) => item.stats.skillAmp || item.stats.adaptiveForce);
     return offensive.length ? offensive : compatible;
   };
@@ -206,7 +222,7 @@ export function assembleRecommendedBuild(
       if (!entry) continue;
       score += entry.score;
       cdr += entry.item.stats.cooldownReduction ?? 0;
-      for (const passive of entry.item.passives) passives.push(passive);
+      for (const passive of entry.item.passives) if (canProc(passive, character)) passives.push(passive);
     }
     const { active, lostValue } = resolvePassives(passives, valuePassive);
     const lostStats = uniqueStatLosses();
@@ -258,7 +274,8 @@ export function assembleRecommendedBuild(
     if (lostStats[key]) totalStats[key] = round((totalStats[key] ?? 0) - lostStats[key]!);
   }
   totalStats = resolveAdaptive(totalStats, character, archetype);
-  const { active: activePassives } = resolvePassives(equipped.flatMap((item) => item.passives), valuePassive);
+  const { active: activePassives } = resolvePassives(equipped.flatMap(item => item.passives)
+    .filter(p => canProc(p, character)), valuePassive);
   if (totalStats.cooldownReduction !== undefined) {
     totalStats.cooldownReduction = round(clamp(totalStats.cooldownReduction, 0, cooldownCap(activePassives)));
   }

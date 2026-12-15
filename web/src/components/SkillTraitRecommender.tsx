@@ -61,7 +61,7 @@ function SkillCard({ character, skill }: { character: CharacterData; skill: Skil
     <div className="hud-panel flex flex-col gap-4 p-4 sm:p-5">
       <h3 className="hud-title">
         <ListOrdered className="h-4 w-4 text-[#38bdf8]" />
-        최적 스킬 마스터 순서
+        추천 스킬 마스터 순서
       </h3>
 
       {/* master order flow */}

@@ -157,6 +157,7 @@ export interface ItemPassive {
   nameKo: string;
   descriptionKo: string;
   tags: PassiveTag[];
+  requires?: "allyProtection" | "immobilize";
   corruption?: { base: number; amp: number; seconds: number };
   uniqueGroup?: string; // Non-stackable unique passive group ID (e.g. "intent", "healing_reduction")
   powerValue: number;   // 1..10 normalized intrinsic passive strength
@@ -189,16 +190,28 @@ export interface SkillScaling {
   maxHpCoeff: number;           // e.g. 0.08 = 8% max HP
   bonusAdOnly?: boolean;
   basicAttackCoeff?: number;
+  basicAttackByWeapon?: Partial<Record<WeaponType, number>>;
+  followUp?: { nameKo: string; base: number[]; bonusAd?: number; skillAmp?: number };
+  stacksByRank?: number[];
+  extraHitPerAttackSpeed?: number;
+  maxHits?: number;
+  fixedCooldown?: boolean;
+  defenseBuff?: number[];
+  defenseCoeff?: number;        // scales temporary defense, never damage
+  defenseDuration?: number;
   skillAmpByRank?: number[];
   attackPowerByRank?: number[];
   targetMaxHpCoeff?: number;
   targetCurrentHpByRank?: number[];
   attackSpeedBuff?: number[];
-  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number };
-  attackSpeedSynergy: number;   // 0..1 how strongly attack speed amplifies this skill / passive
+  protection?: { base?: number[]; missingHp?: number; maxHpByRank?: number[]; attackPower?: number; skillAmp?: number; damageDealt?: number; ticks?: number };
+  attackSpeedSynergy: number;   // 0..1 priority hint for AA weaving, never a damage coefficient
   cooldown: number[];           // base cooldown per rank
-  hasCc: boolean;
+  ccType?: "none" | "soft" | "hard";
+  defensiveCcOnly?: boolean;
+  hasCc: boolean;               // legacy display flag, never implies immobilization
   hasShieldOrHeal: boolean;
+  protectsAlly?: boolean;
   isAutoAttackResetOrBuff: boolean;
   hitCount: number;             // multi-hit / tick count in a standard rotation
   tags: string[];               // e.g. ["burst", "sustained", "on_hit", "cc", "tank", "utility"]
@@ -221,6 +234,14 @@ export interface CharacterData {
   weaponTypes: WeaponType[];
   defaultWeapon: WeaponType;
   weaponAttackSpeed?: Partial<Record<WeaponType, number>>;
+  weaponProfiles?: Partial<Record<WeaponType, {
+    attackSpeedRatio: number;
+    basicAttackAmp?: number;
+    skillAmpRatio?: number;
+    skillOrder: string;         // observed levels 1–15, T mapped to P
+    defaultPreset?: ArchetypeId;
+    corePickRates?: Record<number, number>;
+  }>>;
   rangeType: "melee" | "ranged";
   portraitUrl: string;          // CharCommunity
   profileUrl: string;           // CharProfile
@@ -302,7 +323,7 @@ export interface PatchIndex {
 ## 5. Engine Public API (`web/src/engine/index.ts`)
 Agent 2 MUST export these exact functions and types for Agent 3 (UI):
 - `ARCHETYPE_PRESETS: ArchetypeDefinition[]`
-- `getCharacterArchetypes(character: CharacterData): ArchetypeDefinition[]`
+- `getCharacterArchetypes(character: CharacterData, weapon?: WeaponType): ArchetypeDefinition[]`
 - `evaluateBuild(params: { snapshot: PatchSnapshot; previousSnapshot?: PatchSnapshot | null; character: CharacterData; weaponType: WeaponType; archetype: ArchetypeDefinition; customWeights?: Partial<Record<StatKey, number>>; gradeFilter?: GradeFilter | ItemGrade[]; }): BuildAnalysisResult`
 
 Where `BuildAnalysisResult` contains:
@@ -329,7 +350,7 @@ The [13.3 notes](https://playeternalreturn.com/posts/news/4006) supply the rever
 
 The default `legend` mode uses only Legend items for the core, tiers and patch movement. `includeMythic` adds Mythic to the pool. `all` also adds Epic. Mixed builds consider zero or one blood item, re-optimizing the remaining slots for duplicate effects and cooldown overflow. `mythic` is an explicit comparison of Mythic candidates only. Existing grade arrays remain supported. The upgrade panel always compares the best compatible Mythic against the optimized Legend item in the same slot. A signed difference is the difference between item scores, independent of the marginal change to the entire loadout. Nonpositive comparisons display 전설 유지.
 
-The four skill archetypes convert adaptive force to Skill Amp. Explicit crit and penetration AD builds convert to attack power. Other builds use the natural profile and stat priorities. Derive the profile from damage and protection coefficients. For a zero-AD skill kit on a skill build, the AD weight stays zero after overrides and sliders. AD-only gear is excluded from recommendations and capped below A even in a tiny pool. Hybrid HP and Skill Amp receive a joint bonus, with additional preference for self-HP scaling. The separate `pure_tank` preset emphasizes defense. The attack-speed preset rewards attack speed or on-hit effects together with Skill Amp. Item score components are heuristic and subject to synergy adjustments, mismatch penalties and saturation near 100.
+Weapons with basic attack mastery and kits without amp scaling use AD equivalents for the three amp presets and AD adaptive force. On other weapons the four skill archetypes convert adaptive force to Skill Amp. Explicit crit and penetration AD comparisons convert to attack power. Other builds use the natural profile and stat priorities. Derive the profile from damage and protection coefficients. For a zero-AD skill kit on a skill build, the AD weight stays zero after overrides and sliders. AD-only gear is excluded from recommendations and capped below A even in a tiny pool. Hybrid HP and Skill Amp receive a joint bonus, with additional preference for self-HP scaling. The separate `pure_tank` preset emphasizes defense. The attack-speed preset rewards attack speed or on-hit effects together with Skill Amp. Item score components are heuristic and subject to synergy adjustments, mismatch penalties and saturation near 100.
 
 ## 8. Character sources and simulation limits
 
@@ -338,12 +359,22 @@ The [DAK.GG skill table](https://er.dakgg.io/api/v1/data/skills?hl=ko) supplies 
 | Character | Casts represented |
 | --- | --- |
 | Estelle | Passive healing, Q bonus, normal W with target HP, E dash, self R with shield. No skill AD. |
-| Aya | Passive shield, Q basic shot and skill shot, representative W volley, non-damaging E, R. |
-| Hyunwoo | Hybrid passive, bonus AD on Q/E/R, defensive W, initial E contact and fully charged R. |
+| Aya | Passive shield, Q basic shot and skill shot, 6–10 W rounds, non-damaging E, R. |
+| Hyunwoo | Hybrid passive, bonus AD on Q/E/R, defensive W, E contact plus wall hit and fully charged R. |
 | Haze | Passive proc, normal Q, W, eight E bullets and R swing. No skill AD. |
-| Luke | Passive utility, Q projectile, W and E damage, R mark proc. |
+| Luke | Passive utility, Q projectile and dash, W and E damage, R mark and projectile. |
 | Jackie | Bleed, both Q casts, empowered W, E and minimum R finisher. |
-| Bianca | Passive hit, both Q hits, W healing, charged E, initial R hit. No skill AD. |
-| Vanya | Passive attack plus shield, returning Q, five W ticks, inner E, opening R. No skill AD. |
+| Bianca | Passive hit, both Q hits, six W healing ticks, charged E, both R hits. No skill AD. |
+| Vanya | Passive attack and one four-stack proc plus shield, returning Q, five W ticks, inner E, R plus wake damage. No skill AD. |
 
-Combat is a comparative estimate at level 18 with a 3,000 HP, 105 defense target at half health for current-HP scaling. Missing-HP effects assume the caster is also at half health. Jackie’s attack speed buff is modeled as active. Opening combo includes one basic weave. Displayed sustained DPS uses 15 seconds. Hit counts, rotations, triggers, recovery and control weights are estimates. The model does not reproduce every conditional form, execution threshold, weapon mastery level or shield interaction. Scores and estimates are not live match statistics.
+Combat compares character level 18 and weapon mastery 18 against a 3,000 HP, 105 defense target. Both sides start at half health for current and missing HP formulas. Per-level mastery is additive with the corresponding attack speed, basic damage or Skill Amp ratio. Character level and mastery progress independently in a match. The model uses an opening basic weave, an active Jackie R buff and minimum damage for missing-health finishers. A wall collision, successful follow-ups and a full Bianca W channel are conditional scenarios. Hit counts, rotations, triggers, recovery, defense uptime and control weights are comparative estimates. Displayed sustained DPS covers 15 seconds.
+
+## 9. Weapon and trait audit
+
+See [the 40-skill audit](SKILL_AUDIT_13.3.md) for formulas, sources, variants and assumptions. DAK.GG 13.3 ranked squad Diamond+ weapon profiles use the leading skill build's first 15 levels and up to two core pick rates of at least 20%. These observations are fixed 13.3 references even when comparing reconstructed item changes. R takes priority at 16, then the remaining basic is advanced at 17–18. The attack-speed experiment can prioritize an empowered basic instead. Switching weapons resets preset and stat overrides. Glove defaults to the AD and HP fighter. Tonfa exposes amp experiments. Aya uses an AA preset with Assault Rifle and amp with Pistol and Sniper Rifle.
+
+Seeds always emit ccType. Hard means immobilization or displacement including conditional wall stuns, roots, fear and sleep. Soft includes slows and vision impairment. Legacy hasCc and the cc tag are derived and never authorize immobilization. Only non-defensive Q/W/E hard control enables 가시 덤불 and only melee kits with those triggers qualify for 금강. Ultimate-only control cannot substitute. Ranged kits exclude 불괴, 응징 and 와류. Select the core and its alternatives from eligible candidates first. Then evaluate 초재생 and 대담 using skill healing, protection or the actual selected 헌신, 치유 드론, 빛의 수호 or 흡혈마. The primary group takes one sub from each row. Secondary picks can share a row. Economy subs reflect kiosk or takedown tempo. Pick rates add a bounded default-only preference after eligibility.
+
+성법의 grants 30 defense, 120 Skill Amp at level 18 and a unique 25% Skill Amp ratio. It grants no HP. The ratio competes with 페르소나 and 임세티. 이단심판관 instead adds 15% cooldown reduction and 차원 균열. HP+amp and pure caster sustain presets favor HP+amp gear and keep zero-amp alternatives below it. Inactive ally-only and immobilization passives confer no synergy.
+
+Run the domain suite with ER_AUDIT=1 to print the full 14-weapon × 8-preset Markdown table.

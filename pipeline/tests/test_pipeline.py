@@ -71,6 +71,10 @@ def check_snapshot_schema(s: dict) -> None:
             assert len(sk["cooldown"]) == len(sk["baseDamage"])
             assert sk["iconUrl"].startswith(base + "/SkillIcon_")
             assert 0 <= sk["attackSpeedSynergy"] <= 1 and sk["hitCount"] >= 1
+            assert sk["ccType"] in ("none", "soft", "hard")
+            assert sk["hasCc"] == (sk["ccType"] != "none") == ("cc" in sk["tags"])
+            if sk.get("defensiveCcOnly"):
+                assert sk["ccType"] == "hard"
             for f in ("skillAmpCoeff", "attackPowerCoeff", "maxHpCoeff"):
                 assert sk[f] >= 0
             for f in ("hasCc", "hasShieldOrHeal", "isAutoAttackResetOrBuff"):
@@ -294,6 +298,8 @@ def test_lumia_recipes_and_adaptive_stats(snap):
         assert not any(p["nameKo"] == "적응형 능력치" for p in item["passives"])
     assert by_id[202526]["grade"] == "Legend"
     assert by_id[202526]["stats"] == dict(defense=30, skillAmp=120, cooldownReduction=.15)
+    assert by_id[202503]["stats"] == dict(defense=30, skillAmp=120, skillAmpRatio=.25)
+    assert by_id[202503]["uniqueStats"] == ["skillAmpRatio"]
     assert by_id[105702]["grade"] == by_id[204413]["grade"] == "Mythic"
     assert by_id[105502]["stats"]["adaptiveForce"] == 59
     assert by_id[105502]["stats"]["attackPower"] == 50
@@ -302,8 +308,68 @@ def test_lumia_recipes_and_adaptive_stats(snap):
     assert by_id[201411]["stats"]["moveSpeedRatio"] == .03
 
 
+def test_kit_triggers(snap):
+    # Hard, soft and protection keys in P/Q/W/E/R order.
+    expected = {
+        55: ("QER", "W", "PR"), 64: ("R", "E", "PQ"), 2: ("R", "", "P"),
+        7: ("ER", "Q", "P"), 58: ("W", "R", ""), 22: ("", "ER", "PW"),
+        1: ("", "W", "PQR"), 42: ("Q", "PR", "PWER"),
+    }
+    for c in snap["characters"]:
+        skills = c["skills"]
+        hard, soft, protection = expected[c["code"]]
+        assert "".join(s["key"] for s in skills if s["ccType"] == "hard") == hard
+        assert "".join(s["key"] for s in skills if s["ccType"] == "soft") == soft
+        assert "".join(s["key"] for s in skills if s["hasShieldOrHeal"]) == protection
+        assert [s["key"] for s in skills if s.get("defensiveCcOnly")] == (["W"] if c["code"] == 58 else [])
+        if c["code"] == 64:
+            boosts = c["recommendedArchetypes"][0]["passiveTagBoosts"]
+            assert "cc_enhance" not in boosts
+            assert {"sustain_drain", "shield_boost", "corruption"} <= boosts.keys()
+
+
 def test_scaling_profiles(snap):
     chars = {c["code"]: c["skills"] for c in snap["characters"]}
+    # Max-rank damage coefficients in P,Q,W,E,R order. Shields and heals live in protection.
+    expected = {
+        55: ([0,0,0,0,0], [0,.4,.55,.7,.4], [0,.05,0,.1,.1], ""),
+        2: ([0,.3,.55,0,.2], [0,.65,.5,0,.95], [0]*5, ""),
+        7: ([.7,.9,0,.7,1.5], [.45,.85,0,.55,2.25], [0]*5, "QER"),
+        58: ([0]*5, [.6,.9,.75,.04,.3], [0]*5, ""),
+        22: ([0,.8,.85,.55,.18], [0]*5, [0]*5, "Q"),
+        1: ([.2,.4,.6,.8,.4], [0]*5, [0]*5, ""),
+        42: ([0]*5, [.4,1,0,1.2,.4], [0]*5, ""),
+        64: ([0]*5, [.45,.6,.16,.8,.35], [0]*5, ""),
+    }
+    for code, (ad, amp, hp, bonus) in expected.items():
+        assert [s["attackPowerCoeff"] for s in chars[code]] == ad
+        assert [s["skillAmpCoeff"] for s in chars[code]] == amp
+        assert [s["maxHpCoeff"] for s in chars[code]] == hp
+        assert "".join(s["key"] for s in chars[code] if s.get("bonusAdOnly")) == bonus
+    assert chars[22][4]["followUp"]["bonusAd"] == .8
+    assert chars[7][3]["followUp"]["skillAmp"] == .9
+    assert chars[64][4]["followUp"]["skillAmp"] == .7
+    assert chars[42][4]["followUp"]["skillAmp"] == .7
+    assert chars[7][0]["stacksByRank"] == [9, 8, 7]
+    for c in snap["characters"]:
+        assert set(c["weaponProfiles"]) == set(c["weaponTypes"])
+        for p in c["weaponProfiles"].values():
+            assert p["attackSpeedRatio"] > 0 and bool(p.get("skillAmpRatio")) != bool(p.get("basicAttackAmp"))
+            assert len(p["skillOrder"]) == 15
+            assert set(p["skillOrder"]) <= set(SKILL_KEYS)
+            assert all(.20 <= rate <= 1 for rate in p["corePickRates"].values())
+            assert set(p["corePickRates"]) <= {t["code"] for t in snap["traits"] if t["tier"] == "Core"}
+        if c["code"] == 7:
+            assert c["defaultWeapon"] == "Glove"
+            assert c["recommendedArchetypes"][0]["archetypeId"] == "sustain_fighter"
+            assert c["weaponProfiles"]["Glove"]["basicAttackAmp"] == .022
+            assert c["weaponProfiles"]["Tonfa"]["skillAmpRatio"] == .045
+    assert chars[7][2]["defenseCoeff"] == .1
+    assert chars[7][2]["defenseBuff"] == [14, 21, 28, 35, 42]
+    assert chars[7][4]["bonusAdOnly"] and chars[7][4]["attackPowerCoeff"] == 1.5
+    assert chars[7][4]["skillAmpCoeff"] == 2.25
+    assert chars[1][2]["basicAttackByWeapon"]["DualSword"] == 1.2
+    assert chars[2][2]["extraHitPerAttackSpeed"] == .2 and chars[2][2]["maxHits"] == 10
     for code in (55, 58, 42, 64):
         assert all(s["attackPowerCoeff"] == 0 for s in chars[code])
     assert chars[55][1]["maxHpCoeff"] == .05

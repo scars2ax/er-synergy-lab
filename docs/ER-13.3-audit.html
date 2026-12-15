@@ -1,0 +1,381 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>이터널 리턴 13.3 추천 검수표</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#182b42;font:15px/1.6 'Malgun Gothic',sans-serif;word-break:keep-all}main{max-width:1650px;margin:auto;padding:2vw}h1{font-size:28px;letter-spacing:-1px;margin:10px 0}h2{font-size:21px;margin:34px 0 8px}a,strong{color:#046754}a{text-underline-offset:3px}nav,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{border-bottom:1px solid #c7d1da;padding:8px 0 16px}form{margin:16px 0}input,select,button{font:inherit;min-height:38px;padding:4px 12px;border:1px solid #aab9c9;border-radius:6px;color:inherit;background:white}button{cursor:pointer}.pane{max-height:73vh;overflow:auto;border-radius:8px;border:1px solid #dde3e8}table{background:white;border-spacing:0;width:100%;text-align:left;font-size:14px}th,td{padding:10px 14px;vertical-align:top;border-bottom:1px solid #dce5eb}th{background:#1c344b;color:white;position:sticky;top:0}tbody tr:nth-child(even){background:#f8fafb}tbody tr:hover{background:#e0f4ef}tr[data-class=기본]{background:#ebf7f3}small,code{color:#4e6279}code{font-size:12px}#builds,#meta{white-space:nowrap}#count{font-weight:bold}article{max-width:1100px;margin-top:60px}article p{max-width:960px}article table{border:1px solid #dae1e9}article td:first-child{width:18%}article td:last-child{width:17%}@media print{.pane{max-height:none;overflow:visible}form,nav{display:none}table{font-size:9px}th,td{padding:3px}tr{break-inside:avoid}@page{size:landscape}} </style></head><body><main>
+<small>ER SYNERGY LAB  /  PATCH 13.3.0  /  2026.12.16</small>
+<h1>실험체 8명 · 무기 조합 14개 · 추천 112개</h1>
+<nav><a href="#build">전체 추천</a><a href="#observed">무기별 실제 통계</a><a href="#skills">스킬 40개 계수와 출처</a></nav>
+<h2 id="build">전설 5부위 기준 추천</h2>
+<p>기본 무기 64개와 추가 무기 48개를 모두 표시합니다. 기본은 무기 선택 시 첫 프리셋, 특화는 실험체별 추가 설정, 실험은 비교용 공통 프리셋입니다. P는 패시브입니다. 레벨 순서에서 앞 15칸은 13.3 랭크 자료를 우선 적용했고 강화 평타를 앞세운 공속 실험은 계산 순서를 사용합니다.</p>
+<form onsubmit="return false"><select id="who" aria-label="실험체"><option value="">실험체 전체</option><option>에스텔</option><option>아야</option><option>현우</option><option>헤이즈</option><option>루크</option><option>재키</option><option>비앙카</option><option>바냐</option></select>
+<select id="scope" aria-label="무기 범위"><option value="">모든 무기</option><option value="1">기본 무기만</option><option value="0">추가 무기만</option></select>
+<select id="kind" aria-label="프리셋 분류"><option value="">프리셋 전체</option><option>기본</option><option>특화</option><option>실험</option></select>
+<input id="query" type="search" placeholder="장비, 특성, 무기 검색" aria-label="장비, 특성, 무기 검색"><button type="reset">초기화</button><output id="count">112 / 112</output></form><div class="pane"><table id="builds"><thead><tr><th>실험체 · 무기</th><th>프리셋</th><th>무기 · 옷 · 머리 / 팔 · 다리</th><th>우선순위 / 1~18레벨</th><th>핵심</th><th>주 보조 / 부 보조</th><th>대체 핵심</th></tr></thead><tbody><tr data-name="에스텔" data-main="1" data-class="기본"><td><b>에스텔</b><br>도끼</td><td>체력+스증 브루저<br><small>기본</small></td><td>네플리온 · 레버넌트 · 우주 비행사의 헬멧<br>요명월 · 킬힐</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>가시 덤불, 초재생</td><td>헌신<br>불괴<br>스텔라 차지</td></tr><tr data-name="에스텔" data-main="1" data-class="특화"><td><b>에스텔</b><br>도끼</td><td>풀스증 누킹 에스텔<br><small>특화</small></td><td>네플리온 · 이단심판관 · 페르소나<br>용의 비늘 · 킬힐</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>벽력<br>취약<br>도깨비불</td></tr><tr data-name="에스텔" data-main="1" data-class="특화"><td><b>에스텔</b><br>도끼</td><td>공속스증 지속딜 에스텔<br><small>특화</small></td><td>네플리온 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→Q→E→W<br><code>QEWQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>스텔라 차지<br>액셀러레이터<br>헌신</td></tr><tr data-name="에스텔" data-main="1" data-class="특화"><td><b>에스텔</b><br>도끼</td><td>쿨감 극대화 유틸<br><small>특화</small></td><td>네플리온 · 서리바람 흉갑 · 바니햇<br>요명월 · 헤르메스의 부츠</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>금강<br>스텔라 차지<br>빛의 수호</td></tr><tr data-name="에스텔" data-main="1" data-class="실험"><td><b>에스텔</b><br>도끼</td><td>치명 평타<br><small>실험</small></td><td>반고부 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="에스텔" data-main="1" data-class="실험"><td><b>에스텔</b><br>도끼</td><td>방관암살<br><small>실험</small></td><td>네플리온 · 택티컬 아머 · 월계관<br>용의 비늘 · 아이언 메이든</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="에스텔" data-main="1" data-class="실험"><td><b>에스텔</b><br>도끼</td><td>흡혈전투<br><small>실험</small></td><td>네플리온 · 레버넌트 · 전술 고글<br>별 조각 · 블레이드 부츠</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>가시 덤불, 초재생</td><td>금강<br>헌신<br>스텔라 차지</td></tr><tr data-name="에스텔" data-main="1" data-class="실험"><td><b>에스텔</b><br>도끼</td><td>퓨어 탱커<br><small>실험</small></td><td>네플리온 · 서리바람 흉갑 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→W→E→P→Q<br><code>EWQWWRWEWEREEPPRQQ</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>초재생, 가시 덤불</td><td>불괴<br>응징<br>빛의 수호</td></tr><tr data-name="아야" data-main="1" data-class="기본"><td><b>아야</b><br>돌격 소총</td><td>돌격 소총 평타 아야<br><small>기본</small></td><td>엔데버 AX · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="아야" data-main="1" data-class="특화"><td><b>아야</b><br>돌격 소총</td><td>공격력 누킹<br><small>특화</small></td><td>저지먼트 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 택티컬 슈즈</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>체력·공격력<br><small>실험</small></td><td>저지먼트 · 타이탄 아머 · 택티컬 바이저<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>빛의 수호</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>흡혈마<br>스텔라 차지<br>헌신</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>공속·공격력<br><small>실험</small></td><td>엔데버 AX · 선녀강림 · 황야의 별<br>레이더 · 갤럭시 스텝</td><td>R→Q→W→E<br><code>QWEQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>쿨감유틸<br><small>실험</small></td><td>저지먼트 · 타이탄 아머 · 미스릴 투구<br>오토-암즈 · 택티컬 슈즈</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>빛의 수호</strong></td><td>대담, 견고<br>초재생, 할인 쿠폰</td><td>스텔라 차지<br>헌신<br>치유 드론</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>방관암살<br><small>실험</small></td><td>저지먼트 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>흡혈전투<br><small>실험</small></td><td>저지먼트 · 아오자이 · 오니 가면<br>미스릴 방패 · 갤럭시 스텝</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>초재생, 사냥의 전율</td><td>아드레날린<br>액셀러레이터<br>치유 드론</td></tr><tr data-name="아야" data-main="1" data-class="실험"><td><b>아야</b><br>돌격 소총</td><td>퓨어 탱커<br><small>실험</small></td><td>저지먼트 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>빛의 수호</strong></td><td>대담, 담금질<br>초재생, 할인 쿠폰</td><td>치유 드론<br>헌신<br>스텔라 차지</td></tr><tr data-name="현우" data-main="1" data-class="기본"><td><b>현우</b><br>글러브</td><td>공격력·체력 브루저 현우<br><small>기본</small></td><td>천잠장갑 · 타이탄 아머 · 택티컬 바이저<br>가시지네 견갑 · 미스릴 부츠</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>아드레날린</strong></td><td>광분, 멧돼지 탈<br>초재생, 가시 덤불</td><td>금강<br>응징<br>흡혈마</td></tr><tr data-name="현우" data-main="1" data-class="특화"><td><b>현우</b><br>글러브</td><td>전방 탱커 현우<br><small>특화</small></td><td>천잠장갑 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>초재생, 가시 덤불</td><td>불괴<br>응징<br>빛의 수호</td></tr><tr data-name="현우" data-main="1" data-class="특화"><td><b>현우</b><br>글러브</td><td>공속 평타 현우<br><small>특화</small></td><td>천잠장갑 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="현우" data-main="1" data-class="실험"><td><b>현우</b><br>글러브</td><td>체력·공격력<br><small>실험</small></td><td>천잠장갑 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>가시 덤불, 초재생</td><td>불괴<br>헌신<br>응징</td></tr><tr data-name="현우" data-main="1" data-class="실험"><td><b>현우</b><br>글러브</td><td>공격력 누킹<br><small>실험</small></td><td>천잠장갑 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>금강</td></tr><tr data-name="현우" data-main="1" data-class="실험"><td><b>현우</b><br>글러브</td><td>공속·공격력<br><small>실험</small></td><td>천잠장갑 · 선녀강림 · 황야의 별<br>레이더 · 미스릴 부츠</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="현우" data-main="1" data-class="실험"><td><b>현우</b><br>글러브</td><td>쿨감유틸<br><small>실험</small></td><td>천잠장갑 · 스펙터 · 캡틴 햇<br>요술램프 · 택티컬 슈즈</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>금강</strong></td><td>대담, 견고<br>가시 덤불, 초재생</td><td>헌신<br>스텔라 차지<br>불괴</td></tr><tr data-name="현우" data-main="1" data-class="실험"><td><b>현우</b><br>글러브</td><td>방관암살<br><small>실험</small></td><td>천잠장갑 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→P→W→E→Q<br><code>EWQWPRWWPWREEEERQQ</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="헤이즈" data-main="1" data-class="기본"><td><b>헤이즈</b><br>돌격 소총</td><td>풀스증 포격 헤이즈<br><small>기본</small></td><td>발키리 · 이단심판관 · 페르소나<br>파초선 · 킬힐</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>벽력</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>도깨비불<br>스텔라 차지<br>취약</td></tr><tr data-name="헤이즈" data-main="1" data-class="특화"><td><b>헤이즈</b><br>돌격 소총</td><td>공속스증 연사 헤이즈<br><small>특화</small></td><td>발키리 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>벽력</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>체력스증<br><small>실험</small></td><td>피안화 · 레버넌트 · 우주 비행사의 헬멧<br>별 조각 · 킬힐</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>스텔라 차지<br>도깨비불<br>벽력</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>쿨감유틸<br><small>실험</small></td><td>발키리 · 레버넌트 · 미스릴 투구<br>별 조각 · 칼날 다리</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>벽력</strong></td><td>서큘러 시스템, R_echarger<br>견고, 불굴</td><td>스텔라 차지<br>헌신<br>빛의 수호</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>치명 평타<br><small>실험</small></td><td>엔데버 AX · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>방관암살<br><small>실험</small></td><td>피안화 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, 힘의 축적<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>흡혈전투<br><small>실험</small></td><td>발키리 · 레버넌트 · 전술 고글<br>별 조각 · 블레이드 부츠</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>속사, 천상의 수집품</td><td>헌신<br>벽력<br>스텔라 차지</td></tr><tr data-name="헤이즈" data-main="1" data-class="실험"><td><b>헤이즈</b><br>돌격 소총</td><td>퓨어 탱커<br><small>실험</small></td><td>피안화 · 레버넌트 · 미스릴 투구<br>별 조각 · 헤르메스의 부츠</td><td>R→P→Q→W→E<br><code>EWQQPRQQPQRWWWWREE</code></td><td><strong>빛의 수호</strong></td><td>대담, 담금질<br>초재생, 할인 쿠폰</td><td>헌신<br>치유 드론<br>스텔라 차지</td></tr><tr data-name="루크" data-main="1" data-class="기본"><td><b>루크</b><br>방망이</td><td>공격력 브루저 루크<br><small>기본</small></td><td>시체매 · 고스트 · 오니 가면<br>가시지네 견갑 · 택티컬 슈즈</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>속사, 서큘러 시스템</td><td>응징<br>아드레날린<br>스텔라 차지</td></tr><tr data-name="루크" data-main="1" data-class="특화"><td><b>루크</b><br>방망이</td><td>치명 공속 루크<br><small>특화</small></td><td>여의봉 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>체력·공격력<br><small>실험</small></td><td>여의봉 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>흡혈마<br>스텔라 차지</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>공격력 누킹<br><small>실험</small></td><td>여의봉 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>공속·공격력<br><small>실험</small></td><td>시체매 · 선녀강림 · 황야의 별<br>레이더 · 미스릴 부츠</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>쿨감유틸<br><small>실험</small></td><td>여의봉 · 스펙터 · 캡틴 햇<br>요술램프 · 택티컬 슈즈</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>서큘러 시스템, R_echarger<br>대담, 견고</td><td>불괴<br>빛의 수호<br>와류</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>방관암살<br><small>실험</small></td><td>여의봉 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="루크" data-main="1" data-class="실험"><td><b>루크</b><br>방망이</td><td>퓨어 탱커<br><small>실험</small></td><td>여의봉 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→Q→P→W→E<br><code>QWEQQRQPQPRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>빛의 수호<br>치유 드론</td></tr><tr data-name="재키" data-main="1" data-class="기본"><td><b>재키</b><br>양손검</td><td>출혈 브루저 재키<br><small>기본</small></td><td>이퀄리브리엄 · 타이탄 아머 · 다비드 헤드폰<br>가시지네 견갑 · 갤럭시 스텝</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>속사, 천상의 수집품</td><td>아드레날린<br>응징<br>불괴</td></tr><tr data-name="재키" data-main="1" data-class="특화"><td><b>재키</b><br>양손검</td><td>방관 암살 재키<br><small>특화</small></td><td>빛의 검 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>체력·공격력<br><small>실험</small></td><td>이퀄리브리엄 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>빛의 수호<br>흡혈마</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>공격력 누킹<br><small>실험</small></td><td>빛의 검 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>공속·공격력<br><small>실험</small></td><td>빛의 검 · 선녀강림 · 황야의 별<br>레이더 · 갤럭시 스텝</td><td>R→W→Q→E<br><code>WQEWPRWWPWRQQQQREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>쿨감유틸<br><small>실험</small></td><td>이퀄리브리엄 · 스펙터 · 캡틴 햇<br>요술램프 · 택티컬 슈즈</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 견고<br>초재생, 할인 쿠폰</td><td>스텔라 차지<br>빛의 수호<br>헌신</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>치명 평타<br><small>실험</small></td><td>빛의 검 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="재키" data-main="1" data-class="실험"><td><b>재키</b><br>양손검</td><td>퓨어 탱커<br><small>실험</small></td><td>이퀄리브리엄 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 할인 쿠폰</td><td>응징<br>빛의 수호<br>치유 드론</td></tr><tr data-name="비앙카" data-main="1" data-class="기본"><td><b>비앙카</b><br>아르카나</td><td>풀스증 누커 비앙카<br><small>기본</small></td><td>여제 · 이단심판관 · 페르소나<br>용의 비늘 · 킬힐</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>벽력</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>도깨비불<br>증폭 드론<br>취약</td></tr><tr data-name="비앙카" data-main="1" data-class="특화"><td><b>비앙카</b><br>아르카나</td><td>흡혈 지속딜 비앙카<br><small>특화</small></td><td>여제 · 레버넌트 · 우주 비행사의 헬멧<br>별 조각 · 블레이드 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>가시 덤불, 할인 쿠폰<br>광분, 들개 탈</td><td>흡혈마<br>도깨비불<br>벽력</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>체력스증<br><small>실험</small></td><td>여제 · 레버넌트 · 우주 비행사의 헬멧<br>요명월 · 킬힐</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>가시 덤불, 할인 쿠폰<br>대담, 불굴</td><td>도깨비불<br>벽력<br>흡혈마</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>공속스증<br><small>실험</small></td><td>여제 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>벽력<br>흡혈마</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>쿨감유틸<br><small>실험</small></td><td>여제 · 레버넌트 · 캡틴 햇<br>별 조각 · 칼날 다리</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 견고</td><td>벽력<br>빛의 수호<br>도깨비불</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>치명 평타<br><small>실험</small></td><td>더 문 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>흡혈마<br>취약</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>방관암살<br><small>실험</small></td><td>여제 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>취약</strong></td><td>약자 멸시, 곰 탈<br>철갑탄, 힘의 축적</td><td>폭발 선인장<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="비앙카" data-main="1" data-class="실험"><td><b>비앙카</b><br>아르카나</td><td>퓨어 탱커<br><small>실험</small></td><td>여제 · 타이탄 아머 · 캡틴 햇<br>별 조각 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>빛의 수호<br>치유 드론<br>벽력</td></tr><tr data-name="바냐" data-main="1" data-class="기본"><td><b>바냐</b><br>아르카나</td><td>체력 스증 바냐<br><small>기본</small></td><td>더 문 · 레버넌트 · 우주 비행사의 헬멧<br>별 조각 · 글레이셜 슈즈</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>흡혈마<br>벽력<br>도깨비불</td></tr><tr data-name="바냐" data-main="1" data-class="특화"><td><b>바냐</b><br>아르카나</td><td>풀스증 누킹 바냐<br><small>특화</small></td><td>여제 · 이단심판관 · 검은 죽음<br>임세티 · 킬힐</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>벽력</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>도깨비불<br>폭발 선인장<br>취약</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>공속스증<br><small>실험</small></td><td>여제 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>벽력<br>흡혈마</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>쿨감유틸<br><small>실험</small></td><td>더 문 · 레버넌트 · 사이버 스토커<br>별 조각 · 칼날 다리</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 견고</td><td>벽력<br>빛의 수호<br>증폭 드론</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>치명 평타<br><small>실험</small></td><td>더 문 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>흡혈마<br>취약</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>방관암살<br><small>실험</small></td><td>여제 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>취약</strong></td><td>약자 멸시, 곰 탈<br>철갑탄, 힘의 축적</td><td>폭발 선인장<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>흡혈전투<br><small>실험</small></td><td>여제 · 레버넌트 · 레이싱 헬멧<br>별 조각 · 블레이드 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>초재생, 사냥의 전율</td><td>헌신<br>치유 드론<br>벽력</td></tr><tr data-name="바냐" data-main="1" data-class="실험"><td><b>바냐</b><br>아르카나</td><td>퓨어 탱커<br><small>실험</small></td><td>여제 · 타이탄 아머 · 캡틴 햇<br>별 조각 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EWQQPRQQPQREEEERWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>빛의 수호<br>치유 드론<br>벽력</td></tr><tr data-name="아야" data-main="0" data-class="기본"><td><b>아야</b><br>권총</td><td>권총·저격총 스증 아야<br><small>기본</small></td><td>알타이르 · 이단심판관 · 레이싱 헬멧<br>임세티 · 킬힐</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>벽력</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>도깨비불<br>스텔라 차지<br>취약</td></tr><tr data-name="아야" data-main="0" data-class="특화"><td><b>아야</b><br>권총</td><td>돌격 소총 평타 아야<br><small>특화</small></td><td>플라즈마 건 · 고스트 · 쿼드 아이<br>레이더 · 아이보리 스텝</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>체력스증<br><small>실험</small></td><td>알타이르 · 레버넌트 · 우주 비행사의 헬멧<br>별 조각 · 킬힐</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>도깨비불<br>벽력<br>흡혈마</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>공속스증<br><small>실험</small></td><td>알타이르 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→Q→W→E<br><code>QWEQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>벽력</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>쿨감유틸<br><small>실험</small></td><td>마탄의 사수 · 레버넌트 · 전술 고글<br>요명월 · 택티컬 슈즈</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 견고</td><td>벽력<br>스텔라 차지<br>빛의 수호</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>방관암살<br><small>실험</small></td><td>알타이르 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, 힘의 축적<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>흡혈전투<br><small>실험</small></td><td>알타이르 · 레버넌트 · 레이싱 헬멧<br>별 조각 · 갤럭시 스텝</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>초재생, 사냥의 전율</td><td>아드레날린<br>액셀러레이터<br>치유 드론</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>권총</td><td>퓨어 탱커<br><small>실험</small></td><td>알타이르 · 타이탄 아머 · 캡틴 햇<br>별 조각 · 헤르메스의 부츠</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>빛의 수호</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>치유 드론<br>헌신<br>스텔라 차지</td></tr><tr data-name="아야" data-main="0" data-class="기본"><td><b>아야</b><br>저격총</td><td>권총·저격총 스증 아야<br><small>기본</small></td><td>데드 아이 · 이단심판관 · 천상의 메아리<br>임세티 · 킬힐</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>벽력</strong></td><td>철갑탄, R_echarger<br>곰 탈, 열세극복</td><td>도깨비불<br>스텔라 차지<br>취약</td></tr><tr data-name="아야" data-main="0" data-class="특화"><td><b>아야</b><br>저격총</td><td>돌격 소총 평타 아야<br><small>특화</small></td><td>데드 아이 · 고스트 · 쿼드 아이<br>레이더 · 아이보리 스텝</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>체력스증<br><small>실험</small></td><td>데드 아이 · 레버넌트 · 전술 고글<br>별 조각 · 킬힐</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>도깨비불<br>벽력<br>스텔라 차지</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>공속스증<br><small>실험</small></td><td>데드 아이 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→Q→W→E<br><code>QWEQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>벽력</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>쿨감유틸<br><small>실험</small></td><td>데드 아이 · 레버넌트 · 전술 고글<br>요명월 · 택티컬 슈즈</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>벽력</strong></td><td>서큘러 시스템, R_echarger<br>대담, 견고</td><td>스텔라 차지<br>헌신<br>빛의 수호</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>방관암살<br><small>실험</small></td><td>데드 아이 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>흡혈전투<br><small>실험</small></td><td>데드 아이 · 레버넌트 · 레이싱 헬멧<br>별 조각 · 갤럭시 스텝</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>초재생, 사냥의 전율</td><td>아드레날린<br>스텔라 차지<br>액셀러레이터</td></tr><tr data-name="아야" data-main="0" data-class="실험"><td><b>아야</b><br>저격총</td><td>퓨어 탱커<br><small>실험</small></td><td>데드 아이 · 레버넌트 · 바니햇<br>별 조각 · 헤르메스의 부츠</td><td>R→W→Q→E→P<br><code>EWQWWRWQWQRQQEEREE</code></td><td><strong>빛의 수호</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>치유 드론<br>헌신<br>스텔라 차지</td></tr><tr data-name="현우" data-main="0" data-class="기본"><td><b>현우</b><br>톤파</td><td>공격력·체력 브루저 현우<br><small>기본</small></td><td>맨티스 톤파 · 타이탄 아머 · 택티컬 바이저<br>가시지네 견갑 · 미스릴 부츠</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>금강</strong></td><td>불굴, 담금질<br>속사, 천상의 수집품</td><td>흡혈마<br>응징<br>아드레날린</td></tr><tr data-name="현우" data-main="0" data-class="특화"><td><b>현우</b><br>톤파</td><td>전방 탱커 현우<br><small>특화</small></td><td>윈드러너 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>초재생, 가시 덤불</td><td>불괴<br>응징<br>빛의 수호</td></tr><tr data-name="현우" data-main="0" data-class="특화"><td><b>현우</b><br>톤파</td><td>공속 평타 현우<br><small>특화</small></td><td>맨티스 톤파 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="현우" data-main="0" data-class="실험"><td><b>현우</b><br>톤파</td><td>체력스증<br><small>실험</small></td><td>흑요석 짓테 · 레버넌트 · 우주 비행사의 헬멧<br>요명월 · 킬힐</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>금강</strong></td><td>대담, 담금질<br>가시 덤불, 초재생</td><td>헌신<br>불괴<br>스텔라 차지</td></tr><tr data-name="현우" data-main="0" data-class="실험"><td><b>현우</b><br>톤파</td><td>풀스증<br><small>실험</small></td><td>흑요석 짓테 · 이단심판관 · 검은 죽음<br>임세티 · 킬힐</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>벽력</strong></td><td>철갑탄, 힘의 축적<br>곰 탈, 열세극복</td><td>스텔라 차지<br>도깨비불<br>취약</td></tr><tr data-name="현우" data-main="0" data-class="실험"><td><b>현우</b><br>톤파</td><td>공속스증<br><small>실험</small></td><td>윈드러너 · 제너레이터 · 레이싱 헬멧<br>텔루리안 타임피스 · 블레이드 부츠</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>헌신<br>스텔라 차지<br>액셀러레이터</td></tr><tr data-name="현우" data-main="0" data-class="실험"><td><b>현우</b><br>톤파</td><td>쿨감유틸<br><small>실험</small></td><td>윈드러너 · 레버넌트 · 우주 비행사의 헬멧<br>별 조각 · 택티컬 슈즈</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>헌신</strong></td><td>초재생, 할인 쿠폰<br>대담, 불굴</td><td>불괴<br>금강<br>빛의 수호</td></tr><tr data-name="현우" data-main="0" data-class="실험"><td><b>현우</b><br>톤파</td><td>방관암살<br><small>실험</small></td><td>흑요석 짓테 · 택티컬 아머 · 천상의 메아리<br>용의 비늘 · 아이언 메이든</td><td>R→Q→E→P→W<br><code>EQWQQRQEQEREEPPRWW</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="재키" data-main="0" data-class="기본"><td><b>재키</b><br>도끼</td><td>방관 암살 재키<br><small>기본</small></td><td>반고부 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>와류</td></tr><tr data-name="재키" data-main="0" data-class="특화"><td><b>재키</b><br>도끼</td><td>출혈 브루저 재키<br><small>특화</small></td><td>반고부 · 타이탄 아머 · 다비드 헤드폰<br>가시지네 견갑 · 갤럭시 스텝</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>초재생, 사냥의 전율</td><td>아드레날린<br>응징<br>스텔라 차지</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>체력·공격력<br><small>실험</small></td><td>반고부 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>흡혈마<br>스텔라 차지</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>공격력 누킹<br><small>실험</small></td><td>반고부 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 열세극복</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>공속·공격력<br><small>실험</small></td><td>저거너트 · 선녀강림 · 다비드 헤드폰<br>레이더 · 갤럭시 스텝</td><td>R→W→Q→E<br><code>WQEWPRWWPWRQQQQREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>쿨감유틸<br><small>실험</small></td><td>반고부 · 스펙터 · 캡틴 햇<br>요술램프 · 택티컬 슈즈</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>서큘러 시스템, R_echarger<br>대담, 견고</td><td>불괴<br>빛의 수호<br>와류</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>치명 평타<br><small>실험</small></td><td>반고부 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>도끼</td><td>퓨어 탱커<br><small>실험</small></td><td>반고부 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→W→E<br><code>EQWQPRQQPQRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>빛의 수호<br>치유 드론</td></tr><tr data-name="재키" data-main="0" data-class="기본"><td><b>재키</b><br>단검</td><td>방관 암살 재키<br><small>기본</small></td><td>프라가라흐 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>증폭 드론</td></tr><tr data-name="재키" data-main="0" data-class="특화"><td><b>재키</b><br>단검</td><td>출혈 브루저 재키<br><small>특화</small></td><td>프라가라흐 · 타이탄 아머 · 다비드 헤드폰<br>가시지네 견갑 · 갤럭시 스텝</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>속사, 천상의 수집품</td><td>아드레날린<br>응징<br>불괴</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>체력·공격력<br><small>실험</small></td><td>프라가라흐 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>빛의 수호<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>공격력 누킹<br><small>실험</small></td><td>프라가라흐 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>공속·공격력<br><small>실험</small></td><td>프라가라흐 · 선녀강림 · 황야의 별<br>레이더 · 갤럭시 스텝</td><td>R→W→Q→E<br><code>WQEWPRWWPWRQQQQREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>쿨감유틸<br><small>실험</small></td><td>프라가라흐 · 스펙터 · 캡틴 햇<br>요술램프 · 택티컬 슈즈</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>스텔라 차지</strong></td><td>서큘러 시스템, R_echarger<br>대담, 견고</td><td>불괴<br>빛의 수호<br>와류</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>치명 평타<br><small>실험</small></td><td>프라가라흐 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>단검</td><td>퓨어 탱커<br><small>실험</small></td><td>프라가라흐 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→Q→P→W→E<br><code>EQWQQRQPQPRWWWWREE</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 할인 쿠폰</td><td>응징<br>빛의 수호<br>치유 드론</td></tr><tr data-name="재키" data-main="0" data-class="기본"><td><b>재키</b><br>쌍검</td><td>출혈 브루저 재키<br><small>기본</small></td><td>자웅일대검 · 타이탄 아머 · 다비드 헤드폰<br>가시지네 견갑 · 갤럭시 스텝</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>흡혈마</strong></td><td>광분, 들개 탈<br>속사, 천상의 수집품</td><td>아드레날린<br>응징<br>불괴</td></tr><tr data-name="재키" data-main="0" data-class="특화"><td><b>재키</b><br>쌍검</td><td>방관 암살 재키<br><small>특화</small></td><td>죽음의 발걸음 · 슈팅스타 자켓 · 트와일라잇<br>프시케의 칼날 · 아이언 메이든</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>와류<br>폭발 선인장</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>체력·공격력<br><small>실험</small></td><td>자웅일대검 · 타이탄 아머 · 미스릴 투구<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 위압감</td><td>응징<br>빛의 수호<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>공격력 누킹<br><small>실험</small></td><td>간장과 막야 · 택티컬 아머 · 월계관<br>서슬가시 체인 · 아이언 메이든</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>스텔라 차지</strong></td><td>철갑탄, R_echarger<br>약자 멸시, 곰 탈</td><td>취약<br>폭발 선인장<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>공속·공격력<br><small>실험</small></td><td>자웅일대검 · 선녀강림 · 다비드 헤드폰<br>레이더 · 갤럭시 스텝</td><td>R→W→Q→E<br><code>WQEWPRWWPWRQQQQREE</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 서큘러 시스템</td><td>스텔라 차지<br>액셀러레이터<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>쿨감유틸<br><small>실험</small></td><td>죽음의 발걸음 · 타이탄 아머 · 캡틴 햇<br>오토-암즈 · 택티컬 슈즈</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>불괴</strong></td><td>대담, 견고<br>초재생, 할인 쿠폰</td><td>스텔라 차지<br>빛의 수호<br>헌신</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>치명 평타<br><small>실험</small></td><td>자웅일대검 · 고스트 · 쿼드 아이<br>레이더 · 레이싱 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>아드레날린</strong></td><td>광분, 늑대 탈<br>속사, 철갑탄</td><td>액셀러레이터<br>스텔라 차지<br>흡혈마</td></tr><tr data-name="재키" data-main="0" data-class="실험"><td><b>재키</b><br>쌍검</td><td>퓨어 탱커<br><small>실험</small></td><td>자웅일대검 · 타이탄 아머 · 바니햇<br>가시지네 견갑 · 헤르메스의 부츠</td><td>R→P→Q→E→W<br><code>EQWQPRQQPQREEEERWW</code></td><td><strong>불괴</strong></td><td>대담, 담금질<br>초재생, 할인 쿠폰</td><td>응징<br>빛의 수호<br>치유 드론</td></tr></tbody></table></div>
+<p>성법의는 방어력 30, 18레벨 스증 120, 고유 스증 25%로 최대 체력이 없습니다. 에스텔 풀스증에서 성법의 92.84점, 이단심판관 93.91점입니다. 페르소나와 성법의의 고유 스증은 겹칩니다. 체력+스증에서는 성법의 90.79점, 이단심판관 90.38점, 레버넌트 97.63점입니다. <a href="https://er.dakgg.io/api/v1/data/items?hl=ko">장비 원문</a></p>
+<h2 id="observed">무기별 실제 통계와 추천 비교</h2>
+<p>DAK.GG 13.3 랭크 스쿼드 다이아몬드 이상, 조회 당시 최근 7일 집계입니다. 무기 이름을 누르면 해당 통계로 이동합니다. 장비 예시는 승리 기록이 있는 최종 조합 중 첫 항목으로 등급이 섞일 수 있습니다. 엔진은 발동 가능 여부를 먼저 확인하며 기본 추천에 채택률을 일부 반영합니다. 최다 채택과 추천이 다른 경우가 있습니다. 현우의 스증은 톤파 실험에만 열어 뒀습니다.</p><div class="pane"><table id="meta"><thead><tr><th>실험체 · 무기</th><th>표본</th><th>공속/레벨</th><th>증폭/레벨</th><th>선마</th><th>최다 핵심</th><th>기본 추천</th><th>최종 장비 예시</th></tr></thead><tbody><tr ><td><a href="https://dak.gg/er/characters/Jackie?hl=ko&amp;weaponType=TwoHandSword">재키 · 양손검</a></td><td>2500</td><td>4.0%</td><td>기본 공격 2.2%</td><td>PQWE</td><td>흡혈마 97.4%</td><td>흡혈마</td><td>이퀄리브리엄 · 택티컬 아머 · 아이실드 · 큐브 워치 · 알렉산드로스</td></tr><tr ><td><a href="https://dak.gg/er/characters/Jackie?hl=ko&amp;weaponType=DualSword">재키 · 쌍검</a></td><td>1712</td><td>4.4%</td><td>기본 공격 1.8%</td><td>PQEW</td><td>흡혈마 77.6%</td><td>흡혈마</td><td>자웅일대검 · 아오자이 · 오니 가면 · 큐브 워치 · 미스릴 부츠</td></tr><tr ><td><a href="https://dak.gg/er/characters/Jackie?hl=ko&amp;weaponType=Axe">재키 · 도끼</a></td><td>1187</td><td>3.4%</td><td>기본 공격 2.1%</td><td>PQWE</td><td>불괴 36.6%</td><td>스텔라 차지</td><td>반고부 · 택티컬 아머 · 트와일라잇 · 살라딘의 화살통 · 아이언 메이든</td></tr><tr ><td><a href="https://dak.gg/er/characters/Jackie?hl=ko&amp;weaponType=OneHandSword">재키 · 단검</a></td><td>579</td><td>2.7%</td><td>기본 공격 1.3%</td><td>QPWE</td><td>증폭 드론 71.5%</td><td>스텔라 차지</td><td>비색 단검-진홍 · 택티컬 아머 · 트와일라잇 · 프시케의 칼날 · 아이언 메이든</td></tr><tr ><td><a href="https://dak.gg/er/characters/Aya?hl=ko&amp;weaponType=SniperRifle">아야 · 저격총</a></td><td>3674</td><td>3.0%</td><td>스증 4.8%</td><td>WQEP</td><td>벽력 96.0%</td><td>벽력</td><td>데드 아이 · 성법의 · 검은 죽음 · 호루스의 눈 · 픽시 부츠</td></tr><tr ><td><a href="https://dak.gg/er/characters/Aya?hl=ko&amp;weaponType=AssaultRifle">아야 · 돌격 소총</a></td><td>3298</td><td>3.5%</td><td>기본 공격 1.5%</td><td>PQEW</td><td>아드레날린 98.2%</td><td>아드레날린</td><td>저지먼트 · 고스트 · 레가투스 · 살라딘의 화살통 · 알렉산드로스</td></tr><tr ><td><a href="https://dak.gg/er/characters/Aya?hl=ko&amp;weaponType=Pistol">아야 · 권총</a></td><td>1534</td><td>3.5%</td><td>스증 4.3%</td><td>WQEP</td><td>벽력 89.2%</td><td>벽력</td><td>알타이르 · 카바나 · 페르소나 · 스카디의 팔찌 · 글레이셜 슈즈</td></tr><tr ><td><a href="https://dak.gg/er/characters/Hyunwoo?hl=ko&amp;weaponType=Glove">현우 · 글러브</a></td><td>3794</td><td>3.9%</td><td>기본 공격 2.2%</td><td>PWEQ</td><td>아드레날린 51.5%</td><td>아드레날린</td><td>주작자문 · 팬텀 자켓 · 제왕의 투구 · 큐브 워치 · 미스릴 부츠</td></tr><tr ><td><a href="https://dak.gg/er/characters/Hyunwoo?hl=ko&amp;weaponType=Tonfa">현우 · 톤파</a></td><td>653</td><td>2.6%</td><td>스증 4.5%</td><td>QEPW</td><td>증폭 드론 34.8%</td><td>금강</td><td>흑요석 짓테 · 성법의 · 쿤달라 · 용의 비늘 · 칼날 다리</td></tr><tr ><td><a href="https://dak.gg/er/characters/Luke?hl=ko&amp;weaponType=Bat">루크 · 방망이</a></td><td>6264</td><td>3.4%</td><td>기본 공격 2.0%</td><td>QPWE</td><td>응징 75.4%</td><td>흡혈마</td><td>시체매 · 팬텀 자켓 · 제왕의 투구 · 미스릴 방패 · 미스릴 부츠</td></tr><tr ><td><a href="https://dak.gg/er/characters/Bianca?hl=ko&amp;weaponType=Arcana">비앙카 · 아르카나</a></td><td>2450</td><td>2.5%</td><td>스증 4.5%</td><td>PQEW</td><td>증폭 드론 97.5%</td><td>벽력</td><td>여제 · 성법의 · 천룡잠 · 아흐라만의 손길 · 글레이셜 슈즈</td></tr><tr ><td><a href="https://dak.gg/er/characters/Estelle?hl=ko&amp;weaponType=Axe">에스텔 · 도끼</a></td><td>11904</td><td>3.7%</td><td>스증 4.4%</td><td>WEPQ</td><td>치유 드론 62.0%</td><td>금강</td><td>빔 엑스 · 불꽃 드레스 · 우주 비행사의 헬멧 · 요명월 · 타키온 브레이스</td></tr><tr ><td><a href="https://dak.gg/er/characters/Haze?hl=ko&amp;weaponType=AssaultRifle">헤이즈 · 돌격 소총</a></td><td>5702</td><td>3.0%</td><td>스증 4.7%</td><td>PQWE</td><td>벽력 99.3%</td><td>벽력</td><td>발키리 · 카바나 · 검은 베일 · 용의 비늘 · 글레이셜 슈즈</td></tr><tr ><td><a href="https://dak.gg/er/characters/Vanya?hl=ko&amp;weaponType=Arcana">바냐 · 아르카나</a></td><td>3333</td><td>2.5%</td><td>스증 4.6%</td><td>PQEW</td><td>흡혈마 77.3%</td><td>헌신</td><td>여제 · 성법의 · 앙 가르드 · 틴달로스의 군주 · 글레이셜 슈즈</td></tr></tbody></table></div><article id="skills"><h1>13.3 실험체 8명 스킬 검수표</h1>
+<p>2026-12-16에 <a href="https://er.dakgg.io/api/v1/data/skills?hl=ko">DAK.GG 스킬</a>의 40개 이름·설명·아이콘과 <a href="https://er.dakgg.io/api/v1/data/characters?hl=ko">실험체 데이터</a>의 기본 능력치·무기군·숙련도를 대조했다. 스킬 API에는 수치가 없는 항목이 많아 아래 캐릭터별 스킬 표와 공식 패치노트를 함께 사용했다. 패치노트와 위키가 다르면 변경된 수치에 공식 패치노트를 적용했다. 게임 클라이언트에서 피해량을 실측한 결과는 아니다.</p>
+<h2>표 읽는 법</h2>
+<ul>
+<li>공격력은 총 공격력, 추가 공격력은 기본 공격력을 뺀 수치다. 스증은 스킬 증폭이다. 체력은 따로 대상을 밝히지 않으면 시전자 기준이다.</li>
+<li>각 행은 피해·회복·보호막·방어력에 더하는 계수를 정리한다. 기본 피해와 랭크별 고정값은 <a href="er-synergy-lab/pipeline/seed_data.py">시드</a>의 해당 스킬에 있다. 피해 칸의 평타는 기본 공격 증폭을 적용하는 타격이다.</li>
+<li>강은 이동 불가나 강제 이동, 약은 둔화, —는 해당 효과가 없음을 뜻한다. 조건부 효과와 변형은 표에 표시했다. 하나의 콤보에 모든 변형을 합산하지 않는다.</li>
+<li>계산은 캐릭터와 무기 숙련도 각각 18, 상대 체력 3,000·방어력 105, 양쪽 현재 체력 50%를 가정한다. 숙련도는 실제 경기에서는 레벨과 별개다. 예상 피해량과 순위는 적중 횟수, 발동 조건, 교전 길이에 따라 달라진다.</li>
+</ul>
+<h2><a href="https://namu.wiki/w/에스텔%28이터널%20리턴%29">에스텔</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 사명감</td>
+<td>—</td>
+<td>5초마다 최대 체력 1/2/3% + 스증 18% 회복</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 진압</td>
+<td>평타 + 스증 40% + 최대 체력 5%</td>
+<td>7초마다 강화 평타</td>
+<td>강 · 기절</td>
+</tr>
+<tr>
+<td>W 선제대응</td>
+<td>스증 55% + 대상 최대 체력 3%</td>
+<td>방패 중 분사 형태는 틱당 스증 25% + 본인 최대 체력 0.5%</td>
+<td>약</td>
+</tr>
+<tr>
+<td>E 방패방어</td>
+<td>돌진 시 스증 70% + 최대 체력 10%</td>
+<td>방패 피해 경감은 회복·보호막에서 제외</td>
+<td>강 · 밀어내기</td>
+</tr>
+<tr>
+<td>R 헬기호출</td>
+<td>스증 40% + 최대 체력 10%</td>
+<td>자신 보호막 스증 55% + 잃은 체력 25%, 아군은 스증 55% + 대상 잃은 체력 15%</td>
+<td>자신 약, 아군 착지 강</td>
+</tr>
+</tbody>
+</table>
+<p>일반 W와 돌진 E, 자신에게 쓴 R을 계산한다. <a href="https://playeternalreturn.com/posts/news/3606?hl=ko-KR">W와 E 변경</a> 및 <a href="https://playeternalreturn.com/posts/news/3924?hl=ko-KR">R 보호막 변경</a>을 반영했다.</p>
+<h2><a href="https://namu.wiki/w/아야%28이터널%20리턴%29">아야</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 아야의 정의</td>
+<td>—</td>
+<td>보호막 공격력 50% + 스증 35%, 기본 25초</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 2연발</td>
+<td>1타 평타 110%, 2타 공격력 30% + 스증 65%</td>
+<td>5초간 공속 40~60% 증가</td>
+<td>—</td>
+</tr>
+<tr>
+<td>W 고정 사격</td>
+<td>발당 공격력 55% + 스증 30/35/40/45/50%</td>
+<td>6발에서 추가 공속 20%마다 1발 증가, 최대 10발</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E 무빙턴</td>
+<td>—</td>
+<td>Q·W 남은 쿨다운 40~60% 감소</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R 공포탄</td>
+<td>공격력 20% + 스증 95%</td>
+<td>80/65/50초</td>
+<td>강 · 공포</td>
+</tr>
+</tbody>
+</table>
+<p>W 탄수는 장비와 무기 숙련도 공속으로 산정한다. Q 일시 공속과 E 환급, 피격 시점은 별도 시뮬레이션하지 않는다.</p>
+<h2><a href="https://namu.wiki/w/현우%28이터널%20리턴%29">현우</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 도그파이트</td>
+<td>공격력 70% + 스증 45%</td>
+<td>9/8/7중첩, 최대 체력 6/9/12% 회복</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 발 밟기</td>
+<td>추가 공격력 90% + 스증 85%</td>
+<td>기본 피해 90/130/170/210/250, 쿨다운 7~5초</td>
+<td>약</td>
+</tr>
+<tr>
+<td>W 허세</td>
+<td>—</td>
+<td>P 충전, 2.5초간 방어력 14/21/28/35/42 + 기존 방어력 10당 1</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E 선빵필승</td>
+<td>추가 공격력 70% + 스증 55% + 대상 현재 체력 5/8/11/14/17%</td>
+<td>벽 충돌 추가 피해에 추가 공격력 75% + 스증 90%</td>
+<td>강 · 밀어내기와 벽 기절</td>
+</tr>
+<tr>
+<td>R 핵펀치</td>
+<td>추가 공격력 50~150% + 스증 75~225%</td>
+<td>충전량에 따라 증가, 최대 충전으로 계산</td>
+<td>강 · 최대 충전 기절</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://playeternalreturn.com/posts/news/3867?hl=ko-KR">12.5 Q 기본 피해·쿨다운</a>과 <a href="https://playeternalreturn.com/posts/news/3924?hl=ko-KR">12.7 Q·R 추가 공격력 상향</a>을 순서대로 적용했다. 글러브와 톤파의 스킬 계수는 공통이다. 글러브는 기본 공격 증폭, 톤파는 스증 숙련도를 받는다. 벽 충돌에 성공하고 W로 P를 준비한 상황을 계산한다. 방어력 증가량은 유지 시간으로 가중한다.</p>
+<h2><a href="https://namu.wiki/w/헤이즈%28이터널%20리턴%29">헤이즈</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 웨폰 케이스</td>
+<td>첫 평타 추가 스증 60%</td>
+<td>소총 폼에서 스킬 사용 후</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 40mm 유탄</td>
+<td>유탄 스증 90%</td>
+<td>기관단총은 65% + 남은 탄당 3%, 가속 로켓은 40%에 거리 보정</td>
+<td>일반 —, 로켓 약</td>
+</tr>
+<tr>
+<td>W 산탄 포화</td>
+<td>스증 75%</td>
+<td>근거리 방어용, 가시 덤불 후보에서 제외</td>
+<td>강 · 짧은 기절</td>
+</tr>
+<tr>
+<td>E 기관단총</td>
+<td>탄당 스증 25당 1</td>
+<td>40발 중 8발 적중으로 비교</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R 로켓 런처</td>
+<td>휘두르기 스증 30%, 로켓 스증 40%</td>
+<td>휘두르기만 계산</td>
+<td>약</td>
+</tr>
+</tbody>
+</table>
+<p>자체 회복과 보호막이 없다. <a href="https://playeternalreturn.com/posts/news/3924?hl=ko-KR">12.7 가속 로켓</a>은 일반 Q와 구분한다.</p>
+<h2><a href="https://namu.wiki/w/루크%28이터널%20리턴%29">루크</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 청소 완료</td>
+<td>—</td>
+<td>실험체 처치 관여 시 잃은 체력 4/7/10% 회복, 진화 중첩 별도</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 클리닝 서비스</td>
+<td>투사체 추가 공격력 80%, 돌진 추가 공격력 60%</td>
+<td>돌진은 대상 잃은 체력에 따라 최대 2배</td>
+<td>—</td>
+</tr>
+<tr>
+<td>W 강박증</td>
+<td>공격력 85%</td>
+<td>적중당 잃은 체력 11% 회복, 최대 28%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E 무소음 청소기</td>
+<td>공격력 55%</td>
+<td>정신 집중 차단은 이동 불가에서 제외</td>
+<td>약</td>
+</tr>
+<tr>
+<td>R 애프터 서비스</td>
+<td>표식당 공격력 18% + 대상 최대 체력 2%, 폭발탄 추가 공격력 80%</td>
+<td>폭발탄은 대상 잃은 체력에 따라 최대 2배</td>
+<td>약</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://playeternalreturn.com/posts/news/3982?hl=ko-KR">13.2 표식 상향</a>을 반영한다. 표식 1개, W 한 대상, Q·R 마무리 피해 최솟값으로 계산한다. 처치 보상은 보장하지 않는다.</p>
+<h2><a href="https://namu.wiki/w/재키%28이터널%20리턴%29">재키</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 피의 축제</td>
+<td>출혈 공격력 20%, 아드레날린 추가 공격력 계수는 총 공격력 14/16/18%</td>
+<td>아드레날린 중 공격력 10~20% 기반 회복</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 연참</td>
+<td>타격당 공격력 40% + 대상 현재 체력 6%</td>
+<td>피해 30% 회복, 최대 출혈 시 피해 30% 증가</td>
+<td>—</td>
+</tr>
+<tr>
+<td>W 힘줄 절단</td>
+<td>평타 + 공격력 20/30/40/50/60%</td>
+<td>쌍검 강화 기본 공격은 120%, 회복은 P에 귀속</td>
+<td>약</td>
+</tr>
+<tr>
+<td>E 습격</td>
+<td>공격력 80%</td>
+<td>처치 관여 시 초기화</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R 전기톱 살인마</td>
+<td>마무리 공격력 40~80%</td>
+<td>피해 25% 회복, 공속 20/30/40% 증가</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://playeternalreturn.com/posts/news/3780?hl=ko-KR">12.1b 연참</a>과 <a href="https://playeternalreturn.com/posts/news/4006?hl=ko-KR">13.3 궁극기</a>를 적용했다. 출혈과 연참 2타, 마무리 최솟값 및 R 공속 버프를 계산한다. 아드레날린 발동과 최대 출혈 보너스는 보장하지 않는다.</p>
+<h2><a href="https://namu.wiki/w/비앙카%28이터널%20리턴%29">비앙카</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 흡혈귀</td>
+<td>스증 40% + 대상 최대 체력 8%</td>
+<td>혈액 저장 한도 최대 체력 35%, 회복은 비전투 중</td>
+<td>약</td>
+</tr>
+<tr>
+<td>Q 선혈의 투창</td>
+<td>1타 스증 50%, 2타 스증 50% + 대상 최대 체력 10%</td>
+<td>두 타격 합산</td>
+<td>강 · 혈류 감속 대상 속박</td>
+</tr>
+<tr>
+<td>W 짧은 안식</td>
+<td>—</td>
+<td>0.5초당 최대 체력 4% 회복, 최대 6회</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E 순환</td>
+<td>스증 60~120%</td>
+<td>최대 충전 회복 스증 30%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R 진조의 군림</td>
+<td>첫 타격 스증 40% + 대상 최대 체력 11%, 종료 스증 70~140%</td>
+<td>회복 스증 35% + 잃은 체력 8%, 장판 흡혈 14/22/30%</td>
+<td>약</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://playeternalreturn.com/posts/news/3982?hl=ko-KR">13.2 아르카나 숙련도</a>를 반영한다. 최대 충전 E, 한 대상, R 종료 최솟값을 사용한다. 혈액 저장량, 자가 체력 소모와 장판 내 추가 흡혈은 별도 계산하지 않는다.</p>
+<h2><a href="https://namu.wiki/w/바냐%28이터널%20리턴%29">바냐</a></h2>
+<table>
+<thead>
+<tr>
+<th>스킬</th>
+<th>피해 계수</th>
+<th>보호·회복 및 조건</th>
+<th>제어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P 몽환 나비</td>
+<td>공상 스증 45%, 4중첩 지속 피해 스증 60%</td>
+<td>보호막 40/75/110 + 스증 30%, 상한 70/135/200 + 스증 70%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Q 꿈 길잡이</td>
+<td>왕복 각 스증 60%</td>
+<td>적중 후 회수하면 P 보호막과 쿨다운 40% 환급</td>
+<td>—</td>
+</tr>
+<tr>
+<td>W 쪽빛 바람</td>
+<td>5회 각 스증 16%, 선택 착지 스증 90%</td>
+<td>착지 시 쿨다운 6초 추가</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E 염원</td>
+<td>안쪽 스증 80%, 바깥쪽 스증 90%</td>
+<td>바깥쪽만 둔화</td>
+<td>약</td>
+</tr>
+<tr>
+<td>R 꿈결 가루</td>
+<td>최초 스증 35%, 수면 해제 스증 70%</td>
+<td>쿨다운 80/70/60초</td>
+<td>강 · 지연 수면</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://playeternalreturn.com/posts/news/3924?hl=ko-KR">12.7 보호막</a>과 <a href="https://playeternalreturn.com/posts/news/4006?hl=ko-KR">13.3 수면 2초</a>를 반영한다. P 발동과 보호막을 한 묶음으로 비교하고 Q 회수 시 보호막을 중복 합산하지 않는다. 일반 W와 안쪽 E, 수면 후 추가 피해가 들어간 R을 가정한다.</p></article></main>
+<script>
+const byId=id=>document.getElementById(id), rows=Array.from(byId('builds').tBodies[0].rows);
+function filter(){let n=0;for(const r of rows){
+r.hidden=[['who','name'],['kind','class'],['scope','main']].some(([id,key])=>byId(id).value&&byId(id).value!==r.dataset[key])||!r.textContent.toLowerCase().includes(byId('query').value.trim().toLowerCase());
+if(!r.hidden)n++}byId('count').textContent=n+' / '+rows.length;byId('builds').parentElement.scrollTop=0}
+document.querySelector('form').oninput=filter;document.querySelector('form').onreset=()=>setTimeout(filter,0);
+</script></body></html>

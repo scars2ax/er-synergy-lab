@@ -74,7 +74,7 @@ def classify_passive(name: str, desc: str) -> list[str]:
         tags.append("shield_boost")
     if ("이동 속도" in desc and "감소" in desc) or any(k in text for k in ("한파", "둔화", "기절", "속박", "에어본", "이동 방해", "침묵")):
         tags.append("cc_enhance")
-    if name == "풀 가동" or ("기본 공격" in desc and ("스킬 피해" in desc or "추가 피해" in desc) and "반사" not in desc):
+    if name in ("풀 가동", "발화") or ("기본 공격" in desc and ("스킬 피해" in desc or "추가 피해" in desc) and "반사" not in desc):
         tags.append("on_hit")
     if any(k in name for k in ("영혼 수확", "차원 균열", "충전 - 섬광", "달인", "파열", "마탄", "분쇄", "파쇄", "크리티컬", "겁화", "타임 엣지", "과부하", "명중")):
         tags.append("burst_amp")
@@ -113,6 +113,10 @@ def _build_passives(raw_item: dict[str, Any], desc_subs: list[tuple[str, str]] |
             **({"uniqueGroup": unique} if unique else {}),
             "powerValue": _power_value(raw_item["grade"], name, desc, tags),
         })
+        if re.search(r"아군(?: 실험체)?에게 (?:회복|치유) (?:또는|혹은) 보호막 스킬", desc):
+            out[-1]["requires"] = "allyProtection"
+        elif "이동 불가 효과를 적용" in desc:
+            out[-1]["requires"] = "immobilize"
         if "corruption" in tags:
             match = re.search(r"대상 최대 체력의 ([\d.]+)\(\+스킬 증폭의 ([\d.]+)%\)%.*?(\d+)초 동안", desc)
             if not match:
@@ -201,7 +205,7 @@ TRAIT_KB: dict[int, tuple[dict[str, float], list[str], list[str]]] = {
     7100201: ({"defense": .7, "tenacity": .9, "maxHp": .4}, ["shield_boost"], ["tank", "bruiser", "melee"]),
     7100401: ({"maxHp": .9, "defense": .6, "tenacity": .5}, ["shield_boost"], ["tank", "sustained"]),
     7100501: ({"maxHp": .8, "defense": .8}, ["thorns"], ["tank", "bruiser"]),
-    7110101: ({"defense": .8}, ["shield_boost"], ["tank"]),
+    7110101: ({"defense": .8, "maxHp": .4}, ["shield_boost"], ["tank", "shield"]),
     7111001: ({"defense": .8, "maxHp": .4}, [], ["tank", "bruiser"]),
     7110701: ({"defense": .5, "maxHp": .5}, ["shield_boost"], ["tank", "bruiser"]),
     7111101: ({"defense": .5, "maxHp": .6}, [], ["tank"]),
@@ -213,20 +217,21 @@ TRAIT_KB: dict[int, tuple[dict[str, float], list[str], list[str]]] = {
     7211301: ({"skillAmp": .5, "attackPower": .5, "maxHp": .3}, ["cc_enhance", "burst_amp"], ["burst"]),
     7200201: ({"skillAmp": .4, "cooldownReduction": .6, "moveSpeed": .5}, ["cooldown_cap"], ["cdr"]),
     7200301: ({"maxHp": .6, "hpRegenRatio": .6}, ["shield_boost", "sustain_drain"], ["sustained", "tank"]),
-    7200501: ({"maxHp": .8, "defense": .5, "cooldownReduction": .4}, ["shield_boost"], ["tank", "cdr"]),
+    7200501: ({"skillAmp": .65, "maxHp": .7, "cooldownReduction": .65, "defense": .4},
+              ["shield_boost", "sustain_drain", "corruption"], ["bruiser", "tank", "cdr", "sustained"]),
     7211001: ({"maxHp": .4, "hpRegenRatio": .5}, ["sustain_drain"], ["sustained"]),
-    7210101: ({"defense": .4}, ["healing_reduction", "cc_enhance"], ["bruiser"]),
+    7210101: ({"defense": .4}, ["healing_reduction", "cc_enhance"], ["bruiser", "cc"]),
     7211401: ({"attackPower": .4, "skillAmp": .4, "defense": .3}, ["burst_amp"], ["bruiser"]),
-    7200101: ({"hpRegenRatio": .7, "maxHp": .4}, ["shield_boost", "sustain_drain"], ["sustained", "tank"]),
-    7210401: ({"moveSpeed": .1}, [], []),
-    7211101: ({"moveSpeed": .1}, [], []),
-    7210801: ({"moveSpeed": .1}, [], []),
-    7110801: ({"moveSpeed": .3}, [], []),
+    7200101: ({"hpRegenRatio": .7, "maxHp": .4}, ["shield_boost", "sustain_drain"], ["sustained", "tank", "shield"]),
+    7210401: ({}, [], ["vision"]),
+    7211101: ({}, [], ["takedown_economy"]),
+    7210801: ({}, [], ["kiosk_economy"]),
+    7110801: ({}, [], ["gathering"]),
 }
 
 # --------------------------------------------------------------------------------------------------------------
 # Characters knowledge base
-# skill row = (baseDamage[], ampCoeff, adCoeff, maxHpCoeff, asSynergy, cooldown[], cc, shieldOrHeal, aaResetOrBuff, hits, tags[])
+# skill row = (baseDamage[], ampCoeff, adCoeff, maxHpCoeff, asSynergy, cooldown[], ccType, shieldOrHeal, aaResetOrBuff, hits, tags[])
 # NOTE: the official data tables expose only tooltips (no numbers); coefficients below model
 # individual casts (standard forms, not every possible recast). See SPEC.md.
 # --------------------------------------------------------------------------------------------------------------
@@ -236,42 +241,98 @@ WEAPON_ATTACK_SPEED = {
     "Glove": .63, "Tonfa": .50, "Bat": .56, "Arcana": .555,
     "Pistol": .505, "AssaultRifle": .55, "SniperRifle": .43,
 }
+# DAK.GG 13.3 masteryStats per level, top skill build's 15-level sequence and up to
+# two cores with >=20% usage. Ranked squad Diamond+, 7 days, patch 13030. T maps to P.
+WEAPON_PROFILES = {
+    1: {
+        "TwoHandSword": dict(attackSpeedRatio=0.04, basicAttackAmp=0.022,
+            skillOrder="EQWQPRQQPQRWWWW", corePickRates={7000401: 0.974}),
+        "DualSword": dict(attackSpeedRatio=0.044, basicAttackAmp=0.018,
+            skillOrder="EQWQPRQQPQREEEE", corePickRates={7000401: 0.776, 7000601: 0.206}),
+        "Axe": dict(attackSpeedRatio=0.034, basicAttackAmp=0.021,
+            skillOrder="EQWQPRQQPQRWWWW", defaultPreset="pen_assassin", corePickRates={7100201: 0.366, 7200201: 0.254}),
+        "OneHandSword": dict(attackSpeedRatio=0.027, basicAttackAmp=0.013,
+            skillOrder="EQWQQRQPQPRWWWW", defaultPreset="pen_assassin", corePickRates={7200201: 0.715}),
+    },
+    2: {
+        "SniperRifle": dict(attackSpeedRatio=0.03, skillAmpRatio=0.048,
+            skillOrder="EWQWWRWQWQRQQEE", defaultPreset="full_skill_amp", corePickRates={7000501: 0.96}),
+        "AssaultRifle": dict(attackSpeedRatio=0.035, basicAttackAmp=0.015,
+            skillOrder="EWQQPRQQPQREEEE", corePickRates={7000601: 0.982}),
+        "Pistol": dict(attackSpeedRatio=0.035, skillAmpRatio=0.043,
+            skillOrder="EWQWWRWQWQRQQEE", defaultPreset="full_skill_amp", corePickRates={7000501: 0.892}),
+    },
+    7: {
+        "Glove": dict(attackSpeedRatio=0.039, basicAttackAmp=0.022,
+            skillOrder="EWQWPRWWPWREEEE", corePickRates={7000601: 0.515, 7100501: 0.428}),
+        "Tonfa": dict(attackSpeedRatio=0.026, skillAmpRatio=0.045,
+            skillOrder="EQWQQRQEQEREEPP", corePickRates={7200201: 0.348, 7300201: 0.231}),
+    },
+    22: {
+        "Bat": dict(attackSpeedRatio=0.034, basicAttackAmp=0.02,
+            skillOrder="QWEQQRQPQPRWWWW", corePickRates={7100501: 0.754}),
+    },
+    42: {
+        "Arcana": dict(attackSpeedRatio=0.025, skillAmpRatio=0.045,
+            skillOrder="EQWQPRQQPQREEEE", corePickRates={7200201: 0.975}),
+    },
+    55: {
+        "Axe": dict(attackSpeedRatio=0.037, skillAmpRatio=0.044,
+            skillOrder="EWQWWRWEWEREEPP", corePickRates={7200301: 0.62, 7300301: 0.23}),
+    },
+    58: {
+        "AssaultRifle": dict(attackSpeedRatio=0.03, skillAmpRatio=0.047,
+            skillOrder="EWQQPRQQPQRWWWW", corePickRates={7000501: 0.993}),
+    },
+    64: {
+        "Arcana": dict(attackSpeedRatio=0.025, skillAmpRatio=0.046,
+            skillOrder="EWQQPRQQPQREEEE", corePickRates={7000401: 0.773, 7300201: 0.206}),
+    },
+}
 Z3 = [0, 0, 0]
 Z5 = [0] * 5
 # Keep target HP, bonus AD and non-damaging effects separate from damage scaling.
 SKILL_DETAILS = {
-    (55, "P"): dict(protection=dict(maxHpByRank=[.01, .02, .03], skillAmp=.18)),
+    (55, "P"): dict(fixedCooldown=True, protection=dict(maxHpByRank=[.01, .02, .03], skillAmp=.18)),
+    (55, "Q"): dict(basicAttackCoeff=1),
     (55, "W"): dict(targetMaxHpCoeff=.03),
-    (55, "R"): dict(protection=dict(base=[100, 150, 200], skillAmp=.55, missingHp=.25)),
-    (2, "P"): dict(protection=dict(base=[50, 85, 120], attackPower=.5, skillAmp=.35)),
+    (55, "R"): dict(protectsAlly=True, protection=dict(base=[100, 150, 200], skillAmp=.55, missingHp=.25)),
+    (2, "P"): dict(fixedCooldown=True, protection=dict(base=[50, 85, 120], attackPower=.5, skillAmp=.35)),
     (2, "Q"): dict(basicAttackCoeff=1.1),
-    (2, "W"): dict(skillAmpByRank=[.30, .35, .40, .45, .50]),
-    (7, "P"): dict(protection=dict(maxHpByRank=[.06, .09, .12])),
+    (2, "W"): dict(extraHitPerAttackSpeed=.2, maxHits=10, skillAmpByRank=[.30, .35, .40, .45, .50]),
+    (7, "P"): dict(stacksByRank=[9, 8, 7], protection=dict(maxHpByRank=[.06, .09, .12])),
     (7, "Q"): dict(bonusAdOnly=True),
-    (7, "E"): dict(bonusAdOnly=True, targetCurrentHpByRank=[.05, .08, .11, .14, .17]),
+    (7, "W"): dict(defenseBuff=[14, 21, 28, 35, 42], defenseCoeff=.1, defenseDuration=2.5),
+    (7, "E"): dict(bonusAdOnly=True, targetCurrentHpByRank=[.05, .08, .11, .14, .17],
+                   followUp=dict(nameKo="벽 충돌", base=[80, 115, 150, 185, 220], bonusAd=.75, skillAmp=.9)),
     (7, "R"): dict(bonusAdOnly=True),
-    (22, "Q"): dict(bonusAdOnly=True),
+    (58, "W"): dict(defensiveCcOnly=True),
+    (22, "Q"): dict(bonusAdOnly=True, followUp=dict(nameKo="돌진", base=[40, 60, 80, 100, 120], bonusAd=.6)),
     (22, "W"): dict(protection=dict(missingHp=.11)),
-    (22, "R"): dict(targetMaxHpCoeff=.02),
-    (1, "Q"): dict(targetCurrentHpByRank=[.06] * 5),
-    (1, "W"): dict(attackPowerByRank=[.2, .3, .4, .5, .6]),
+    (22, "R"): dict(targetMaxHpCoeff=.02, followUp=dict(nameKo="폭발탄", base=[150, 250, 350], bonusAd=.8)),
+    (1, "Q"): dict(targetCurrentHpByRank=[.06] * 5, protection=dict(damageDealt=.30)),
+    (1, "R"): dict(protection=dict(damageDealt=.25)),
+    (1, "W"): dict(basicAttackCoeff=1, basicAttackByWeapon={"DualSword": 1.2}, attackPowerByRank=[.2, .3, .4, .5, .6]),
     (42, "P"): dict(targetMaxHpCoeff=.08),
     (42, "Q"): dict(targetMaxHpCoeff=.10),
-    (42, "W"): dict(protection=dict(maxHpByRank=[.04] * 5)),
+    (42, "W"): dict(protection=dict(maxHpByRank=[.04] * 5, ticks=6)),
     (42, "E"): dict(protection=dict(base=[25, 35, 45, 55, 65], skillAmp=.30)),
-    (42, "R"): dict(targetMaxHpCoeff=.11, protection=dict(base=[70, 110, 150], skillAmp=.35, missingHp=.08)),
-    (64, "P"): dict(protection=dict(base=[40, 75, 110], skillAmp=.30)),
+    (42, "R"): dict(targetMaxHpCoeff=.11, protection=dict(base=[70, 110, 150], skillAmp=.35, missingHp=.08),
+                    followUp=dict(nameKo="마법진 종료", base=[50, 100, 150], skillAmp=.7)),
+    (64, "P"): dict(protection=dict(base=[40, 75, 110], skillAmp=.30),
+                    followUp=dict(nameKo="몽환 나비 4중첩", base=[30, 42, 54], skillAmp=.6)),
+    (64, "R"): dict(followUp=dict(nameKo="수면 해제", base=[100, 180, 260], skillAmp=.7)),
 }
 CHAR_KB: dict[int, dict[str, Any]] = {
     55: dict(  # Estelle
         roleKo="탱커 / 브루저", weaponTypes=["Axe"], defaultWeapon="Axe", rangeType="melee",
         combat=dict(baseAaWeight=0.35, baseSkillWeight=0.75, baseTankWeight=0.8, mobilityScore=0.45),
         skills={
-            "P": (Z3, 0, 0, 0, 0, Z3, False, True, False, 1, ["tank", "utility"]),
-            "Q": ([50, 80, 110, 140, 170], .4, 0, .05, .3, [7] * 5, True, False, True, 1, ["burst", "cc", "on_hit"]),
-            "W": ([20, 50, 80, 110, 140], .55, 0, 0, 0, [7, 6.5, 6, 5.5, 5], True, False, False, 1, ["cc", "burst"]),
-            "E": ([60, 85, 110, 135, 160], .7, 0, .1, 0, [16, 15, 14, 13, 12], True, False, False, 1, ["cc", "tank"]),
-            "R": ([70, 150, 230], .4, 0, .1, 0, [80, 70, 60], True, True, False, 1, ["burst", "cc", "utility"]),
+            "P": (Z3, 0, 0, 0, 0, [5] * 3, "none", True, False, 1, ["tank", "utility"]),
+            "Q": ([50, 80, 110, 140, 170], .4, 0, .05, .3, [7] * 5, "hard", False, True, 1, ["burst", "on_hit"]),
+            "W": ([20, 50, 80, 110, 140], .55, 0, 0, 0, [7, 6.5, 6, 5.5, 5], "soft", False, False, 1, ["burst"]),
+            "E": ([60, 85, 110, 135, 160], .7, 0, .1, 0, [16, 15, 14, 13, 12], "hard", False, False, 1, ["tank"]),
+            "R": ([70, 150, 230], .4, 0, .1, 0, [80, 70, 60], "hard", True, False, 1, ["burst", "utility"]),
         },
         archetypes=[
             dict(archetypeId="hp_amp_bruiser", labelKo="체력+스증 브루저", taglineKo="최대 체력과 스킬 증폭을 함께 쌓아 오래 버티며 진압·방패로 교전을 주도합니다.", isMetaDefault=True,
@@ -291,17 +352,17 @@ CHAR_KB: dict[int, dict[str, Any]] = {
         roleKo="원거리 딜러 / 포킹", weaponTypes=["Pistol", "AssaultRifle", "SniperRifle"], defaultWeapon="AssaultRifle", rangeType="ranged",
         combat=dict(baseAaWeight=0.6, baseSkillWeight=0.6, baseTankWeight=0.2, mobilityScore=0.55),
         skills={
-            "P": (Z3, 0, 0, 0, 0, [25] * 3, False, True, False, 1, ["shield"]),
-            "Q": ([40, 70, 100, 130, 160], .65, .3, 0, .2, [10, 9, 8, 7, 6], False, False, True, 1, ["burst", "on_hit"]),
-            "W": ([30, 40, 50, 60, 70], .5, .55, 0, .5, [10, 9, 8, 7, 6], False, False, False, 6, ["sustained"]),
-            "E": (Z5, 0, 0, 0, 0, [15, 14, 13, 12, 11], False, False, False, 1, ["utility"]),
-            "R": ([120, 240, 360], .95, .2, 0, 0, [80, 65, 50], True, False, False, 1, ["burst", "cc"]),
+            "P": (Z3, 0, 0, 0, 0, [25] * 3, "none", True, False, 1, ["shield"]),
+            "Q": ([40, 70, 100, 130, 160], .65, .3, 0, .2, [10, 9, 8, 7, 6], "none", False, True, 1, ["burst", "on_hit"]),
+            "W": ([30, 40, 50, 60, 70], .5, .55, 0, 0, [10, 9, 8, 7, 6], "none", False, False, 6, ["sustained"]),
+            "E": (Z5, 0, 0, 0, 0, [15, 14, 13, 12, 11], "none", False, False, 1, ["utility"]),
+            "R": ([120, 240, 360], .95, .2, 0, 0, [80, 65, 50], "hard", False, False, 1, ["burst"]),
         },
         archetypes=[
-            dict(archetypeId="crit_aa", labelKo="치명타 돌격소총 포커", taglineKo="치명타와 공격 속도로 안정적인 원거리 지속딜을 넣습니다.", isMetaDefault=True,
+            dict(archetypeId="crit_aa", labelKo="돌격 소총 평타 아야", taglineKo="치명타와 공격 속도로 안정적인 원거리 지속딜을 넣습니다.", isMetaDefault=True,
                  statWeightOverrides={"attackPower": 1.3, "criticalStrikeChance": 1.2, "attackSpeedRatio": 1.1, "penetrationDefenseRatio": 0.6},
                  passiveTagBoosts={"on_hit": 1.2, "fervor": 1.1}),
-            dict(archetypeId="full_skill_amp", labelKo="스증 저격 누커", taglineKo="스킬 증폭과 쿨감으로 Q·W 포킹과 R로 폭딜을 노립니다.",
+            dict(archetypeId="full_skill_amp", labelKo="권총·저격총 스증 아야", taglineKo="스킬 증폭과 쿨감으로 Q·W 포킹과 R로 폭딜을 노립니다.",
                  statWeightOverrides={"skillAmp": 1.4, "cooldownReduction": 1.1, "penetrationDefenseRatio": 0.8, "attackPower": 0.4},
                  passiveTagBoosts={"burst_amp": 1.3, "curse": 1.1}),
         ]),
@@ -309,29 +370,32 @@ CHAR_KB: dict[int, dict[str, Any]] = {
         roleKo="브루저 / 돌격", weaponTypes=["Glove", "Tonfa"], defaultWeapon="Glove", rangeType="melee",
         combat=dict(baseAaWeight=0.5, baseSkillWeight=0.7, baseTankWeight=0.6, mobilityScore=0.7),
         skills={
-            "P": ([40, 70, 100], .45, .7, 0, .25, Z3, False, True, False, 1, ["bruiser", "sustain"]),
-            "Q": ([90, 130, 170, 210, 250], .85, .9, 0, 0, [7, 6.5, 6, 5.5, 5], False, False, False, 1, ["burst"]),
-            "W": (Z5, 0, 0, 0, 0, [15, 14, 13, 12, 11], False, False, False, 1, ["utility", "tank"]),
-            "E": (Z5, .55, .7, 0, 0, [14, 13, 12, 11, 10], True, False, False, 1, ["cc"]),
-            "R": ([300, 420, 540], 2.25, 1.5, 0, 0, [60, 55, 50], True, False, False, 1, ["burst", "cc"]),
+            "P": ([40, 70, 100], .45, .7, 0, .25, Z3, "none", True, False, 1, ["bruiser", "sustain"]),
+            "Q": ([90, 130, 170, 210, 250], .85, .9, 0, 0, [7, 6.5, 6, 5.5, 5], "soft", False, False, 1, ["burst"]),
+            "W": (Z5, 0, 0, 0, 0, [15, 14, 13, 12, 11], "none", False, False, 1, ["utility", "tank"]),
+            "E": (Z5, .55, .7, 0, 0, [14, 13, 12, 11, 10], "hard", False, False, 1, []),
+            "R": ([300, 420, 540], 2.25, 1.5, 0, 0, [60, 55, 50], "hard", False, False, 1, ["burst"]),
         },
         archetypes=[
-            dict(archetypeId="hp_amp_bruiser", labelKo="스증 브루저 현우", taglineKo="스킬 증폭과 체력을 함께 올려 핵펀치로 교전을 끝냅니다.", isMetaDefault=True,
-                 statWeightOverrides={"skillAmp": 1.3, "maxHp": 0.9, "cooldownReduction": 1.0, "defense": 0.6},
-                 passiveTagBoosts={"cc_enhance": 1.2, "burst_amp": 1.1}),
-            dict(archetypeId="full_skill_amp", labelKo="풀스증 암살 현우", taglineKo="체력을 줄이고 스증과 쿨감에 몰아 한 방 콤보를 노립니다.",
-                 statWeightOverrides={"skillAmp": 1.7, "skillAmpRatio": 1.2, "cooldownReduction": 1.2, "maxHp": 0.3},
-                 passiveTagBoosts={"burst_amp": 1.4, "curse": 1.1}),
+            dict(archetypeId="sustain_fighter", labelKo="공격력·체력 브루저 현우", isMetaDefault=True,
+                 taglineKo="기본 공격으로 도그파이트를 자주 발동하고 허세의 방어력과 체력 회복으로 버팁니다.",
+                 statWeightOverrides={"attackPower": 1, "maxHp": 1, "defense": .8, "attackSpeedRatio": .9,
+                                      "skillAmp": 0, "lifeSteal": .45, "cooldownReduction": .55},
+                 passiveTagBoosts={"on_hit": 1.2, "sustain_drain": .85}),
+            dict(archetypeId="pure_tank", labelKo="전방 탱커 현우",
+                 taglineKo="방어력과 최대 체력을 확보하고 선빵필승으로 벽 기절을 노립니다."),
+            dict(archetypeId="crit_aa", labelKo="공속 평타 현우",
+                 taglineKo="공격 속도로 도그파이트 중첩을 빠르게 쌓습니다."),
         ]),
     58: dict(  # Haze
         roleKo="원거리 딜러 / 폭딜", weaponTypes=["AssaultRifle"], defaultWeapon="AssaultRifle", rangeType="ranged",
         combat=dict(baseAaWeight=0.4, baseSkillWeight=0.8, baseTankWeight=0.2, mobilityScore=0.4),
         skills={
-            "P": ([60, 90, 120], .6, 0, 0, 0, Z3, False, False, True, 1, ["on_hit"]),
-            "Q": ([80, 115, 150, 185, 220], .9, 0, 0, 0, [2.5] * 5, False, False, False, 1, ["burst"]),
-            "W": ([80, 120, 160, 200, 240], .75, 0, 0, 0, [15, 14, 13, 12, 11], True, False, False, 1, ["cc", "burst"]),
-            "E": ([8, 11, 14, 17, 20], .04, 0, 0, 0, [12, 11.5, 11, 10.5, 10], False, False, False, 8, ["sustained", "on_hit"]),
-            "R": ([30, 60, 90], .3, 0, 0, 0, [30, 26, 22], True, False, False, 1, ["burst", "cc"]),
+            "P": ([60, 90, 120], .6, 0, 0, 0, Z3, "none", False, True, 1, ["on_hit"]),
+            "Q": ([80, 115, 150, 185, 220], .9, 0, 0, 0, [2.5] * 5, "none", False, False, 1, ["burst"]),
+            "W": ([80, 120, 160, 200, 240], .75, 0, 0, 0, [15, 14, 13, 12, 11], "hard", False, False, 1, ["burst"]),
+            "E": ([8, 11, 14, 17, 20], .04, 0, 0, 0, [12, 11.5, 11, 10.5, 10], "none", False, False, 8, ["sustained", "on_hit"]),
+            "R": ([30, 60, 90], .3, 0, 0, 0, [30, 26, 22], "soft", False, False, 1, ["burst"]),
         },
         archetypes=[
             dict(archetypeId="full_skill_amp", labelKo="풀스증 포격 헤이즈", taglineKo="스킬 증폭으로 유탄·로켓 폭딜을 극대화합니다.", isMetaDefault=True,
@@ -345,11 +409,11 @@ CHAR_KB: dict[int, dict[str, Any]] = {
         roleKo="브루저 / 지속딜", weaponTypes=["Bat"], defaultWeapon="Bat", rangeType="melee",
         combat=dict(baseAaWeight=0.55, baseSkillWeight=0.55, baseTankWeight=0.55, mobilityScore=0.5),
         skills={
-            "P": (Z3, 0, 0, 0, 0, Z3, False, True, True, 1, ["sustained"]),
-            "Q": ([40, 60, 80, 100, 120], 0, .8, 0, 0, [15, 13, 11, 9, 7], False, False, False, 1, ["burst"]),
-            "W": ([50, 80, 110, 140, 170], 0, .85, 0, 0, [10] * 5, False, True, False, 1, ["sustain"]),
-            "E": ([50, 75, 100, 125, 150], 0, .55, 0, 0, [14, 13, 12, 11, 10], True, False, False, 1, ["cc", "burst"]),
-            "R": ([20, 45, 70], 0, .18, 0, 0, [80, 70, 60], True, False, False, 1, ["sustained"]),
+            "P": (Z3, 0, 0, 0, 0, Z3, "none", True, True, 1, ["sustained"]),
+            "Q": ([40, 60, 80, 100, 120], 0, .8, 0, 0, [15, 13, 11, 9, 7], "none", False, False, 1, ["burst"]),
+            "W": ([50, 80, 110, 140, 170], 0, .85, 0, 0, [10] * 5, "none", True, False, 1, ["sustain"]),
+            "E": ([50, 75, 100, 125, 150], 0, .55, 0, 0, [14, 13, 12, 11, 10], "soft", False, False, 1, ["burst"]),
+            "R": ([20, 45, 70], 0, .18, 0, 0, [80, 70, 60], "soft", False, False, 1, ["sustained"]),
         },
         archetypes=[
             dict(archetypeId="sustain_fighter", labelKo="공격력 브루저 루크", taglineKo="공격력과 체력으로 표식 지속딜을 누적시키는 정석 빌드입니다.", isMetaDefault=True,
@@ -360,32 +424,32 @@ CHAR_KB: dict[int, dict[str, Any]] = {
                  passiveTagBoosts={"fervor": 1.2, "on_hit": 1.2}),
         ]),
     1: dict(  # Jackie
-        roleKo="브루저 / 암살자", weaponTypes=["Axe", "TwoHandSword", "OneHandSword", "DualSword"], defaultWeapon="Axe", rangeType="melee",
+        roleKo="브루저 / 암살자", weaponTypes=["Axe", "TwoHandSword", "OneHandSword", "DualSword"], defaultWeapon="TwoHandSword", rangeType="melee",
         combat=dict(baseAaWeight=0.7, baseSkillWeight=0.5, baseTankWeight=0.5, mobilityScore=0.6),
         skills={
-            "P": ([10, 20, 30], 0, .2, 0, .3, Z3, False, True, False, 1, ["sustained", "sustain"]),
-            "Q": ([30, 50, 70, 90, 110], 0, .4, 0, 0, [12, 11, 10, 9, 8], False, True, False, 2, ["burst", "sustain"]),
-            "W": ([10, 20, 30, 40, 50], 0, .6, 0, .3, [6] * 5, True, False, True, 1, ["cc", "on_hit"]),
-            "E": ([50, 90, 130, 170, 210], 0, .8, 0, 0, [16, 15, 14, 13, 12], False, False, False, 1, ["burst"]),
-            "R": ([50, 125, 200], 0, .4, 0, 0, [70, 65, 60], False, True, True, 1, ["burst", "sustain"]),
+            "P": ([10, 20, 30], 0, .2, 0, .3, Z3, "none", True, False, 1, ["sustained", "sustain"]),
+            "Q": ([30, 50, 70, 90, 110], 0, .4, 0, 0, [12, 11, 10, 9, 8], "none", True, False, 2, ["burst", "sustain"]),
+            "W": ([10, 20, 30, 40, 50], 0, .6, 0, .3, [6] * 5, "soft", False, True, 1, ["on_hit"]),
+            "E": ([50, 90, 130, 170, 210], 0, .8, 0, 0, [16, 15, 14, 13, 12], "none", False, False, 1, ["burst"]),
+            "R": ([50, 125, 200], 0, .4, 0, 0, [70, 65, 60], "none", True, True, 1, ["burst", "sustain"]),
         },
         archetypes=[
-            dict(archetypeId="crit_aa", labelKo="치명 공속 재키", taglineKo="공격력·공속으로 출혈을 최대치까지 몰아 지속딜을 넣습니다.", isMetaDefault=True,
-                 statWeightOverrides={"attackPower": 1.3, "attackSpeedRatio": 1.2, "criticalStrikeChance": 0.9, "lifeSteal": 0.6},
-                 passiveTagBoosts={"fervor": 1.2, "on_hit": 1.1, "sustain_drain": 1.0}),
-            dict(archetypeId="sustain_fighter", labelKo="체력 브루저 재키", taglineKo="체력과 쿨감으로 오래 버티며 전기톱 살인마를 유지합니다.",
-                 statWeightOverrides={"attackPower": 1.0, "maxHp": 1.0, "cooldownReduction": 0.9, "defense": 0.7},
-                 passiveTagBoosts={"healing_reduction": 1.1, "sustain_drain": 1.1}),
+            dict(archetypeId="sustain_fighter", labelKo="출혈 브루저 재키", isMetaDefault=True,
+                 taglineKo="출혈 중첩과 연참의 회복으로 교전을 이어갑니다.",
+                 statWeightOverrides={"attackPower": 1, "attackSpeedRatio": .85, "cooldownReduction": .7},
+                 passiveTagBoosts={"on_hit": 1.1, "sustain_drain": 1.1}),
+            dict(archetypeId="pen_assassin", labelKo="방관 암살 재키",
+                 taglineKo="공격력과 방어 관통으로 연참과 학살의 마무리 피해를 높입니다."),
         ]),
     42: dict(  # Bianca
         roleKo="마법사 / 흡혈 누커", weaponTypes=["Arcana"], defaultWeapon="Arcana", rangeType="ranged",
         combat=dict(baseAaWeight=0.15, baseSkillWeight=0.95, baseTankWeight=0.25, mobilityScore=0.35),
         skills={
-            "P": ([30, 70, 110], .4, 0, 0, 0, [9, 7, 5], True, False, False, 1, ["on_hit"]),
-            "Q": ([50, 120, 190, 260, 330], 1, 0, 0, 0, [10, 9, 8, 7, 6], True, False, False, 1, ["burst", "cc"]),
-            "W": (Z5, 0, 0, 0, 0, [14, 13, 12, 11, 10], False, True, False, 1, ["sustain"]),
-            "E": ([60, 110, 160, 210, 260], 1.2, 0, 0, 0, [12, 11, 10, 9, 8], False, True, False, 1, ["burst", "sustain"]),
-            "R": ([50, 100, 150], .4, 0, 0, 0, [80, 70, 60], True, True, False, 1, ["burst", "cc"]),
+            "P": ([30, 70, 110], .4, 0, 0, 0, [9, 7, 5], "soft", True, False, 1, ["on_hit"]),
+            "Q": ([50, 120, 190, 260, 330], 1, 0, 0, 0, [10, 9, 8, 7, 6], "hard", False, False, 1, ["burst"]),
+            "W": (Z5, 0, 0, 0, 0, [14, 13, 12, 11, 10], "none", True, False, 1, ["sustain"]),
+            "E": ([60, 110, 160, 210, 260], 1.2, 0, 0, 0, [12, 11, 10, 9, 8], "none", True, False, 1, ["burst", "sustain"]),
+            "R": ([50, 100, 150], .4, 0, 0, 0, [80, 70, 60], "soft", True, False, 1, ["burst"]),
         },
         archetypes=[
             dict(archetypeId="full_skill_amp", labelKo="풀스증 누커 비앙카", taglineKo="스킬 증폭과 쿨감에 몰아 선혈의 투창으로 순간 폭딜을 노립니다.", isMetaDefault=True,
@@ -399,16 +463,16 @@ CHAR_KB: dict[int, dict[str, Any]] = {
         roleKo="마법사 / 브루저", weaponTypes=["Arcana"], defaultWeapon="Arcana", rangeType="ranged",
         combat=dict(baseAaWeight=0.2, baseSkillWeight=0.85, baseTankWeight=0.45, mobilityScore=0.5),
         skills={
-            "P": ([20, 50, 80], .45, 0, 0, 0, [8, 6.5, 6], False, True, False, 1, ["shield", "on_hit"]),
-            "Q": ([50, 75, 100, 125, 150], .6, 0, 0, 0, [11, 10, 9, 8, 7], False, False, False, 2, ["burst"]),
-            "W": ([20, 24, 28, 32, 36], .16, 0, 0, 0, [6] * 5, False, False, False, 5, ["sustained"]),
-            "E": ([80, 110, 140, 170, 200], .8, 0, 0, 0, [16, 15, 14, 13, 12], True, False, False, 1, ["cc"]),
-            "R": ([70, 140, 210], .35, 0, 0, 0, [80, 70, 60], True, False, False, 1, ["cc", "utility"]),
+            "P": ([20, 50, 80], .45, 0, 0, 0, [8, 6.5, 6], "none", True, False, 1, ["shield", "on_hit"]),
+            "Q": ([50, 75, 100, 125, 150], .6, 0, 0, 0, [11, 10, 9, 8, 7], "none", True, False, 2, ["burst"]),
+            "W": ([20, 24, 28, 32, 36], .16, 0, 0, 0, [6] * 5, "none", False, False, 5, ["sustained"]),
+            "E": ([80, 110, 140, 170, 200], .8, 0, 0, 0, [16, 15, 14, 13, 12], "soft", False, False, 1, []),
+            "R": ([70, 140, 210], .35, 0, 0, 0, [80, 70, 60], "hard", False, False, 1, ["utility"]),
         },
         archetypes=[
-            dict(archetypeId="hp_amp_bruiser", labelKo="체력 스증 바냐", taglineKo="스증과 체력을 같이 챙겨 꿈결 가루로 교전의 변수를 만듭니다.", isMetaDefault=True,
+            dict(archetypeId="hp_amp_bruiser", labelKo="체력 스증 바냐", taglineKo="몽환 나비 중첩과 Q 회수로 보호막을 반복해서 얻으며 지속 교전합니다.", isMetaDefault=True,
                  statWeightOverrides={"skillAmp": 1.3, "maxHp": 0.9, "cooldownReduction": 1.1, "defense": 0.6},
-                 passiveTagBoosts={"cc_enhance": 1.2, "shield_boost": 1.0}),
+                 passiveTagBoosts={"shield_boost": 1.4, "sustain_drain": 1.2, "corruption": 1.3}),
             dict(archetypeId="full_skill_amp", labelKo="풀스증 누킹 바냐", taglineKo="체력을 줄이고 스증·쿨감으로 스킬 연계 폭딜을 노립니다.",
                  statWeightOverrides={"skillAmp": 1.6, "cooldownReduction": 1.2, "penetrationDefenseRatio": 0.7, "maxHp": 0.4},
                  passiveTagBoosts={"burst_amp": 1.3, "curse": 1.1}),
@@ -588,11 +652,12 @@ def build_characters(version: str) -> list[dict[str, Any]]:
                 "maxHpCoeff": hp,
                 "attackSpeedSynergy": asyn,
                 "cooldown": list(cd),
-                "hasCc": cc,
+                "ccType": cc,
+                "hasCc": cc != "none",
                 "hasShieldOrHeal": shield,
                 "isAutoAttackResetOrBuff": reset,
                 "hitCount": hits,
-                "tags": list(tags),
+                "tags": list(tags) + (["cc"] if cc != "none" else []),
                 **copy.deepcopy(SKILL_DETAILS.get((code, sk), {})),
             })
         # version dependent numbers
@@ -615,6 +680,7 @@ def build_characters(version: str) -> list[dict[str, Any]]:
             "roleKo": kb["roleKo"],
             "weaponTypes": list(kb["weaponTypes"]),
             "defaultWeapon": kb["defaultWeapon"],
+            "weaponProfiles": copy.deepcopy(WEAPON_PROFILES[code]),
             "weaponAttackSpeed": {w: WEAPON_ATTACK_SPEED[w] for w in kb["weaponTypes"]},
             "rangeType": kb["rangeType"],
             "portraitUrl": f"{ASSET_BASE_URL}/CharCommunity_{key}_S000.png",

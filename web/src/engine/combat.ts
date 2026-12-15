@@ -59,12 +59,15 @@ export function simulateCombat(
   const attackPower = baseStats.attackPower + 17 * baseStats.attackPowerPerLevel + (stats.attackPower ?? 0);
   const hp = baseStats.maxHp + 17 * baseStats.hpPerLevel + (stats.maxHp ?? 0);
   const defense = baseStats.defense + 17 * baseStats.defensePerLevel + (stats.defense ?? 0);
-  const skillAmp = (stats.skillAmp ?? 0) * (1 + (stats.skillAmpRatio ?? 0));
+  const mastery = character.weaponProfiles?.[character.defaultWeapon];
+  const masteryLevel = 18; // fixed comparison point, independent of character XP in a match
+  const skillAmp = (stats.skillAmp ?? 0) * (1 + (stats.skillAmpRatio ?? 0) +
+    masteryLevel * (mastery?.skillAmpRatio ?? 0));
   const cdr = clamp(stats.cooldownReduction ?? 0, 0, cooldownCap(passives));
   const duration = Math.max(1, archetype.fightDurationSec);
   const rotations = Math.max(1, archetype.skillRotations);
   const ultimate = character.skills.find(s => s.key === "R");
-  const attackSpeedRatio = (stats.attackSpeedRatio ?? 0) +
+  const attackSpeedRatio = (stats.attackSpeedRatio ?? 0) + masteryLevel * (mastery?.attackSpeedRatio ?? 0) +
     rankValue(ultimate?.attackSpeedBuff ?? [], ranks.R ?? 3);
   const weaponSpeed = character.weaponAttackSpeed?.[character.defaultWeapon] ?? 0;
   const attackSpeed = Math.max(.1, (baseStats.attackSpeed + weaponSpeed) * (1 + attackSpeedRatio));
@@ -72,7 +75,8 @@ export function simulateCombat(
     (stats.penetrationDefense ?? 0));
   const damageMultiplier = 100 / (100 + targetDefense);
   const crit = clamp(stats.criticalStrikeChance ?? 0, 0, 1);
-  const basicDamage = attackPower * (1 + (.65 + (stats.criticalDamage ?? 0)) * crit) * damageMultiplier;
+  const basicDamage = attackPower * (1 + masteryLevel * (mastery?.basicAttackAmp ?? 0)) *
+    (1 + (.65 + (stats.criticalDamage ?? 0)) * crit) * damageMultiplier;
   const weaveRate = Math.max(0, archetype.aaPerRotation) * rotations / duration;
   const attackCount = duration * Math.min(attackSpeed, weaveRate * (1 + attackSpeedRatio));
   const passivePower = new Map<string, number>();
@@ -86,43 +90,45 @@ export function simulateCombat(
   const burstDamage = 1 + .09 * power("burst_amp");
   const skillResults = character.skills.map((skill) => {
     const rank = ranks[skill.key] ?? (skill.key === "R" || skill.key === "P" ? 3 : 5);
-    const cooldown = rankValue(skill.cooldown, rank) * (1 - cdr) *
+    const cooldown = rankValue(skill.cooldown, rank) * (skill.fixedCooldown ? 1 : 1 - cdr) *
       (skill.key === "R" ? 1 - (stats.ultimateCdr ?? 0) : 1);
-    const isAttackPassive = skill.key === "P" && cooldown <= 0 &&
-      (skill.isAutoAttackResetOrBuff || skill.attackSpeedSynergy > 0);
+    const isAttackPassive = skill.key === "P" && cooldown <= 0 && skill.attackSpeedSynergy > 0;
     // Fractional recasts account for timing uncertainty around the end of the fight.
     const recasts = cooldown > 0 ? duration / cooldown : rotations - 1;
-    const castCount = isAttackPassive ? attackCount : 1 + Math.min(rotations - .6, recasts) *
+    // Dogfight triggers once per stack cycle. W primes the opening proc.
+    const castCount = skill.stacksByRank ? 1 + (attackCount + rotations * 2) / rankValue(skill.stacksByRank, rank) :
+      isAttackPassive ? attackCount : 1 + Math.min(rotations - .6, recasts) *
       (skill.key === "R" ? .3 : .75);
-    const attackUptime = attackCount / duration;
-    const attackSynergy = 1 + skill.attackSpeedSynergy * Math.max(0, attackSpeedRatio) *
-      Math.min(1.5, attackUptime + .35);
-    const hits = Math.max(1, skill.hitCount);
+    const extraHits = skill.extraHitPerAttackSpeed ? Math.floor((attackSpeedRatio + 1e-9) / skill.extraHitPerAttackSpeed) : 0;
+    const hits = Math.min(skill.maxHits ?? Infinity, Math.max(1, skill.hitCount + extraHits));
     const ampCoeff = skill.skillAmpByRank ? rankValue(skill.skillAmpByRank, rank) : skill.skillAmpCoeff;
     const adCoeff = skill.attackPowerByRank ? rankValue(skill.attackPowerByRank, rank) : skill.attackPowerCoeff;
     const ad = skill.bonusAdOnly ? stats.attackPower ?? 0 : attackPower;
     const targetScaling = (skill.targetMaxHpCoeff ?? 0) +
       (skill.targetCurrentHpByRank ? .5 * rankValue(skill.targetCurrentHpByRank, rank) : 0);
+    const attackCoeff = skill.basicAttackByWeapon?.[character.defaultWeapon] ?? skill.basicAttackCoeff ?? 0;
+    const extra = skill.followUp;
+    const followUp = extra ? rankValue(extra.base, rank) + (extra.bonusAd ?? 0) * (stats.attackPower ?? 0) +
+      (extra.skillAmp ?? 0) * skillAmp : 0;
     const damage = (rankValue(skill.baseDamage, rank) + ampCoeff * skillAmp + adCoeff * ad +
-      skill.maxHpCoeff * hp + targetScaling * targetMaxHp) * hits * attackSynergy * damageMultiplier * burstDamage +
-      (skill.basicAttackCoeff ?? 0) * basicDamage;
-    const resetAttacks = skill.key !== "P" && !skill.basicAttackCoeff && skill.isAutoAttackResetOrBuff
-      ? Math.min(1, attackUptime) * (.3 + .45 * skill.attackSpeedSynergy)
-      : 0;
-    const resetDamage = resetAttacks * (basicDamage + onHit);
+      skill.maxHpCoeff * hp + targetScaling * targetMaxHp) * hits * damageMultiplier * burstDamage +
+      followUp * damageMultiplier * burstDamage + attackCoeff * basicDamage;
     const effect = skill.protection;
     const protectionBase = effect ?
       rankValue(effect.base ?? [], rank) + hp * rankValue(effect.maxHpByRank ?? [], rank) +
-        skillAmp * (effect.skillAmp ?? 0) + attackPower * (effect.attackPower ?? 0) + hp * .5 * (effect.missingHp ?? 0)
+        skillAmp * (effect.skillAmp ?? 0) + attackPower * (effect.attackPower ?? 0) + hp * .5 * (effect.missingHp ?? 0) +
+        damage * (effect.damageDealt ?? 0)
       : 0;
     const protection = protectionBase * (1 + .2 * power("shield_boost") + (stats.healingRatio ?? 0)) *
-      Math.min(castCount, 3);
+      Math.min(castCount, 3) * (effect?.ticks ?? 1);
+    const defenseGain = (rankValue(skill.defenseBuff ?? [], rank) + Math.floor(defense * (skill.defenseCoeff ?? 0))) *
+      Math.min(1, (skill.defenseDuration ?? 0) * castCount / duration);
     return {
       key: skill.key,
-      comboDamage: (damage + resetDamage) * (isAttackPassive ? Math.min(1, attackCount) : 1),
-      damage: (damage + resetDamage) * castCount,
-      protection,
-      control: skill.hasCc ? castCount * (1 + rank * .07) : 0,
+      comboDamage: damage * (isAttackPassive ? Math.min(1, attackCount) : 1),
+      damage: damage * castCount,
+      protection, defenseGain,
+      control: (skill.ccType === "hard" ? 1 : skill.hasCc ? .35 : 0) * castCount * (1 + rank * .07),
     };
   });
 
@@ -147,7 +153,8 @@ export function simulateCombat(
     comboDamage: damageAtStart + onHit * openingAttacks +
       skillResults.reduce((sum, skill) => sum + skill.comboDamage, 0) + skillProc + intent,
     sustainedDps: totalDamage / duration,
-    effectiveHp: (hp + protection + recovery) * (1 + Math.max(0, defense) / 100),
+    effectiveHp: (hp + protection + recovery) * (1 + Math.max(0, defense + skillResults.reduce(
+      (sum, skill) => sum + skill.defenseGain, 0)) / 100),
     skillResults,
   };
 }

@@ -16,6 +16,17 @@
         "Axe"
       ],
       "defaultWeapon": "Axe",
+      "weaponProfiles": {
+        "Axe": {
+          "attackSpeedRatio": 0.037,
+          "skillAmpRatio": 0.044,
+          "skillOrder": "EWQWWRWEWEREEPP",
+          "corePickRates": {
+            "7200301": 0.62,
+            "7300301": 0.23
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Axe": 0.485
       },
@@ -55,10 +66,11 @@
           "maxHpCoeff": 0,
           "attackSpeedSynergy": 0,
           "cooldown": [
-            0,
-            0,
-            0
+            5,
+            5,
+            5
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -67,6 +79,7 @@
             "tank",
             "utility"
           ],
+          "fixedCooldown": true,
           "protection": {
             "maxHpByRank": [
               0.01,
@@ -99,15 +112,17 @@
             7,
             7
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": true,
           "hitCount": 1,
           "tags": [
             "burst",
-            "cc",
-            "on_hit"
-          ]
+            "on_hit",
+            "cc"
+          ],
+          "basicAttackCoeff": 1
         },
         {
           "key": "W",
@@ -132,13 +147,14 @@
             5.5,
             5
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "burst"
+            "burst",
+            "cc"
           ],
           "targetMaxHpCoeff": 0.03
         },
@@ -165,13 +181,14 @@
             13,
             12
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "tank"
+            "tank",
+            "cc"
           ]
         },
         {
@@ -193,15 +210,17 @@
             70,
             60
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
             "burst",
-            "cc",
-            "utility"
+            "utility",
+            "cc"
           ],
+          "protectsAlly": true,
           "protection": {
             "base": [
               100,
@@ -298,6 +317,34 @@
         "SniperRifle"
       ],
       "defaultWeapon": "AssaultRifle",
+      "weaponProfiles": {
+        "SniperRifle": {
+          "attackSpeedRatio": 0.03,
+          "skillAmpRatio": 0.048,
+          "skillOrder": "EWQWWRWQWQRQQEE",
+          "defaultPreset": "full_skill_amp",
+          "corePickRates": {
+            "7000501": 0.96
+          }
+        },
+        "AssaultRifle": {
+          "attackSpeedRatio": 0.035,
+          "basicAttackAmp": 0.015,
+          "skillOrder": "EWQQPRQQPQREEEE",
+          "corePickRates": {
+            "7000601": 0.982
+          }
+        },
+        "Pistol": {
+          "attackSpeedRatio": 0.035,
+          "skillAmpRatio": 0.043,
+          "skillOrder": "EWQWWRWQWQRQQEE",
+          "defaultPreset": "full_skill_amp",
+          "corePickRates": {
+            "7000501": 0.892
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Pistol": 0.505,
         "AssaultRifle": 0.55,
@@ -343,6 +390,7 @@
             25,
             25
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -350,6 +398,7 @@
           "tags": [
             "shield"
           ],
+          "fixedCooldown": true,
           "protection": {
             "base": [
               50,
@@ -383,6 +432,7 @@
             7,
             6
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": true,
@@ -408,7 +458,7 @@
           "skillAmpCoeff": 0.5,
           "attackPowerCoeff": 0.55,
           "maxHpCoeff": 0,
-          "attackSpeedSynergy": 0.5,
+          "attackSpeedSynergy": 0,
           "cooldown": [
             10,
             9,
@@ -416,6 +466,7 @@
             7,
             6
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -423,6 +474,8 @@
           "tags": [
             "sustained"
           ],
+          "extraHitPerAttackSpeed": 0.2,
+          "maxHits": 10,
           "skillAmpByRank": [
             0.3,
             0.35,
@@ -454,6 +507,7 @@
             12,
             11
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -481,6 +535,7 @@
             65,
             50
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -494,7 +549,7 @@
       "recommendedArchetypes": [
         {
           "archetypeId": "crit_aa",
-          "labelKo": "치명타 돌격소총 포커",
+          "labelKo": "돌격 소총 평타 아야",
           "taglineKo": "치명타와 공격 속도로 안정적인 원거리 지속딜을 넣습니다.",
           "isMetaDefault": true,
           "statWeightOverrides": {
@@ -510,7 +565,7 @@
         },
         {
           "archetypeId": "full_skill_amp",
-          "labelKo": "스증 저격 누커",
+          "labelKo": "권총·저격총 스증 아야",
           "taglineKo": "스킬 증폭과 쿨감으로 Q·W 포킹과 R로 폭딜을 노립니다.",
           "statWeightOverrides": {
             "skillAmp": 1.4,
@@ -536,6 +591,26 @@
         "Tonfa"
       ],
       "defaultWeapon": "Glove",
+      "weaponProfiles": {
+        "Glove": {
+          "attackSpeedRatio": 0.039,
+          "basicAttackAmp": 0.022,
+          "skillOrder": "EWQWPRWWPWREEEE",
+          "corePickRates": {
+            "7000601": 0.515,
+            "7100501": 0.428
+          }
+        },
+        "Tonfa": {
+          "attackSpeedRatio": 0.026,
+          "skillAmpRatio": 0.045,
+          "skillOrder": "EQWQQRQEQEREEPP",
+          "corePickRates": {
+            "7200201": 0.348,
+            "7300201": 0.231
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Glove": 0.63,
         "Tonfa": 0.5
@@ -580,6 +655,7 @@
             0,
             0
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -587,6 +663,11 @@
           "tags": [
             "bruiser",
             "sustain"
+          ],
+          "stacksByRank": [
+            9,
+            8,
+            7
           ],
           "protection": {
             "maxHpByRank": [
@@ -619,12 +700,14 @@
             5.5,
             5
           ],
-          "hasCc": false,
+          "ccType": "soft",
+          "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "burst"
+            "burst",
+            "cc"
           ],
           "bonusAdOnly": true
         },
@@ -651,6 +734,7 @@
             12,
             11
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -658,7 +742,16 @@
           "tags": [
             "utility",
             "tank"
-          ]
+          ],
+          "defenseBuff": [
+            14,
+            21,
+            28,
+            35,
+            42
+          ],
+          "defenseCoeff": 0.1,
+          "defenseDuration": 2.5
         },
         {
           "key": "E",
@@ -683,6 +776,7 @@
             11,
             10
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -697,7 +791,19 @@
             0.11,
             0.14,
             0.17
-          ]
+          ],
+          "followUp": {
+            "nameKo": "벽 충돌",
+            "base": [
+              80,
+              115,
+              150,
+              185,
+              220
+            ],
+            "bonusAd": 0.75,
+            "skillAmp": 0.9
+          }
         },
         {
           "key": "R",
@@ -718,6 +824,7 @@
             55,
             50
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -731,35 +838,33 @@
       ],
       "recommendedArchetypes": [
         {
-          "archetypeId": "hp_amp_bruiser",
-          "labelKo": "스증 브루저 현우",
-          "taglineKo": "스킬 증폭과 체력을 함께 올려 핵펀치로 교전을 끝냅니다.",
+          "archetypeId": "sustain_fighter",
+          "labelKo": "공격력·체력 브루저 현우",
           "isMetaDefault": true,
+          "taglineKo": "기본 공격으로 도그파이트를 자주 발동하고 허세의 방어력과 체력 회복으로 버팁니다.",
           "statWeightOverrides": {
-            "skillAmp": 1.3,
-            "maxHp": 0.9,
-            "cooldownReduction": 1.0,
-            "defense": 0.6
+            "attackPower": 1,
+            "maxHp": 1,
+            "defense": 0.8,
+            "attackSpeedRatio": 0.9,
+            "skillAmp": 0,
+            "lifeSteal": 0.45,
+            "cooldownReduction": 0.55
           },
           "passiveTagBoosts": {
-            "cc_enhance": 1.2,
-            "burst_amp": 1.1
+            "on_hit": 1.2,
+            "sustain_drain": 0.85
           }
         },
         {
-          "archetypeId": "full_skill_amp",
-          "labelKo": "풀스증 암살 현우",
-          "taglineKo": "체력을 줄이고 스증과 쿨감에 몰아 한 방 콤보를 노립니다.",
-          "statWeightOverrides": {
-            "skillAmp": 1.7,
-            "skillAmpRatio": 1.2,
-            "cooldownReduction": 1.2,
-            "maxHp": 0.3
-          },
-          "passiveTagBoosts": {
-            "burst_amp": 1.4,
-            "curse": 1.1
-          }
+          "archetypeId": "pure_tank",
+          "labelKo": "전방 탱커 현우",
+          "taglineKo": "방어력과 최대 체력을 확보하고 선빵필승으로 벽 기절을 노립니다."
+        },
+        {
+          "archetypeId": "crit_aa",
+          "labelKo": "공속 평타 현우",
+          "taglineKo": "공격 속도로 도그파이트 중첩을 빠르게 쌓습니다."
         }
       ],
       "patchChange": null
@@ -773,6 +878,16 @@
         "AssaultRifle"
       ],
       "defaultWeapon": "AssaultRifle",
+      "weaponProfiles": {
+        "AssaultRifle": {
+          "attackSpeedRatio": 0.03,
+          "skillAmpRatio": 0.047,
+          "skillOrder": "EWQQPRQQPQRWWWW",
+          "corePickRates": {
+            "7000501": 0.993
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "AssaultRifle": 0.55
       },
@@ -816,6 +931,7 @@
             0,
             0
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": true,
@@ -847,6 +963,7 @@
             2.5,
             2.5
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -878,14 +995,16 @@
             12,
             11
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "burst"
-          ]
+            "burst",
+            "cc"
+          ],
+          "defensiveCcOnly": true
         },
         {
           "key": "E",
@@ -910,6 +1029,7 @@
             10.5,
             10
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -938,6 +1058,7 @@
             26,
             22
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -993,6 +1114,16 @@
         "Bat"
       ],
       "defaultWeapon": "Bat",
+      "weaponProfiles": {
+        "Bat": {
+          "attackSpeedRatio": 0.034,
+          "basicAttackAmp": 0.02,
+          "skillOrder": "QWEQQRQPQPRWWWW",
+          "corePickRates": {
+            "7100501": 0.754
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Bat": 0.56
       },
@@ -1036,6 +1167,7 @@
             0,
             0
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": true,
@@ -1067,6 +1199,7 @@
             9,
             7
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -1074,7 +1207,18 @@
           "tags": [
             "burst"
           ],
-          "bonusAdOnly": true
+          "bonusAdOnly": true,
+          "followUp": {
+            "nameKo": "돌진",
+            "base": [
+              40,
+              60,
+              80,
+              100,
+              120
+            ],
+            "bonusAd": 0.6
+          }
         },
         {
           "key": "W",
@@ -1099,6 +1243,7 @@
             10,
             10
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1133,13 +1278,14 @@
             11,
             10
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "burst"
+            "burst",
+            "cc"
           ]
         },
         {
@@ -1161,14 +1307,25 @@
             70,
             60
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "sustained"
+            "sustained",
+            "cc"
           ],
-          "targetMaxHpCoeff": 0.02
+          "targetMaxHpCoeff": 0.02,
+          "followUp": {
+            "nameKo": "폭발탄",
+            "base": [
+              150,
+              250,
+              350
+            ],
+            "bonusAd": 0.8
+          }
         }
       ],
       "recommendedArchetypes": [
@@ -1218,7 +1375,45 @@
         "OneHandSword",
         "DualSword"
       ],
-      "defaultWeapon": "Axe",
+      "defaultWeapon": "TwoHandSword",
+      "weaponProfiles": {
+        "TwoHandSword": {
+          "attackSpeedRatio": 0.04,
+          "basicAttackAmp": 0.022,
+          "skillOrder": "EQWQPRQQPQRWWWW",
+          "corePickRates": {
+            "7000401": 0.974
+          }
+        },
+        "DualSword": {
+          "attackSpeedRatio": 0.044,
+          "basicAttackAmp": 0.018,
+          "skillOrder": "EQWQPRQQPQREEEE",
+          "corePickRates": {
+            "7000401": 0.776,
+            "7000601": 0.206
+          }
+        },
+        "Axe": {
+          "attackSpeedRatio": 0.034,
+          "basicAttackAmp": 0.021,
+          "skillOrder": "EQWQPRQQPQRWWWW",
+          "defaultPreset": "pen_assassin",
+          "corePickRates": {
+            "7100201": 0.366,
+            "7200201": 0.254
+          }
+        },
+        "OneHandSword": {
+          "attackSpeedRatio": 0.027,
+          "basicAttackAmp": 0.013,
+          "skillOrder": "EQWQQRQPQPRWWWW",
+          "defaultPreset": "pen_assassin",
+          "corePickRates": {
+            "7200201": 0.715
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Axe": 0.485,
         "TwoHandSword": 0.56,
@@ -1265,6 +1460,7 @@
             0,
             0
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1297,6 +1493,7 @@
             9,
             8
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1311,7 +1508,10 @@
             0.06,
             0.06,
             0.06
-          ]
+          ],
+          "protection": {
+            "damageDealt": 0.3
+          }
         },
         {
           "key": "W",
@@ -1336,14 +1536,19 @@
             6,
             6
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": true,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "on_hit"
+            "on_hit",
+            "cc"
           ],
+          "basicAttackCoeff": 1,
+          "basicAttackByWeapon": {
+            "DualSword": 1.2
+          },
           "attackPowerByRank": [
             0.2,
             0.3,
@@ -1375,6 +1580,7 @@
             13,
             12
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -1402,6 +1608,7 @@
             65,
             60
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": true,
@@ -1410,6 +1617,9 @@
             "burst",
             "sustain"
           ],
+          "protection": {
+            "damageDealt": 0.25
+          },
           "attackSpeedBuff": [
             0.2,
             0.25,
@@ -1419,36 +1629,24 @@
       ],
       "recommendedArchetypes": [
         {
-          "archetypeId": "crit_aa",
-          "labelKo": "치명 공속 재키",
-          "taglineKo": "공격력·공속으로 출혈을 최대치까지 몰아 지속딜을 넣습니다.",
+          "archetypeId": "sustain_fighter",
+          "labelKo": "출혈 브루저 재키",
           "isMetaDefault": true,
+          "taglineKo": "출혈 중첩과 연참의 회복으로 교전을 이어갑니다.",
           "statWeightOverrides": {
-            "attackPower": 1.3,
-            "attackSpeedRatio": 1.2,
-            "criticalStrikeChance": 0.9,
-            "lifeSteal": 0.6
+            "attackPower": 1,
+            "attackSpeedRatio": 0.85,
+            "cooldownReduction": 0.7
           },
           "passiveTagBoosts": {
-            "fervor": 1.2,
             "on_hit": 1.1,
-            "sustain_drain": 1.0
+            "sustain_drain": 1.1
           }
         },
         {
-          "archetypeId": "sustain_fighter",
-          "labelKo": "체력 브루저 재키",
-          "taglineKo": "체력과 쿨감으로 오래 버티며 전기톱 살인마를 유지합니다.",
-          "statWeightOverrides": {
-            "attackPower": 1.0,
-            "maxHp": 1.0,
-            "cooldownReduction": 0.9,
-            "defense": 0.7
-          },
-          "passiveTagBoosts": {
-            "healing_reduction": 1.1,
-            "sustain_drain": 1.1
-          }
+          "archetypeId": "pen_assassin",
+          "labelKo": "방관 암살 재키",
+          "taglineKo": "공격력과 방어 관통으로 연참과 학살의 마무리 피해를 높입니다."
         }
       ],
       "patchChange": null
@@ -1462,6 +1660,16 @@
         "Arcana"
       ],
       "defaultWeapon": "Arcana",
+      "weaponProfiles": {
+        "Arcana": {
+          "attackSpeedRatio": 0.025,
+          "skillAmpRatio": 0.045,
+          "skillOrder": "EQWQPRQQPQREEEE",
+          "corePickRates": {
+            "7200201": 0.975
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Arcana": 0.555
       },
@@ -1505,12 +1713,14 @@
             7,
             5
           ],
+          "ccType": "soft",
           "hasCc": true,
-          "hasShieldOrHeal": false,
+          "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "on_hit"
+            "on_hit",
+            "cc"
           ],
           "targetMaxHpCoeff": 0.08
         },
@@ -1537,6 +1747,7 @@
             7,
             6
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -1570,6 +1781,7 @@
             11,
             10
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1584,7 +1796,8 @@
               0.04,
               0.04,
               0.04
-            ]
+            ],
+            "ticks": 6
           }
         },
         {
@@ -1610,6 +1823,7 @@
             9,
             8
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1648,6 +1862,7 @@
             70,
             60
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1665,6 +1880,15 @@
             ],
             "skillAmp": 0.35,
             "missingHp": 0.08
+          },
+          "followUp": {
+            "nameKo": "마법진 종료",
+            "base": [
+              50,
+              100,
+              150
+            ],
+            "skillAmp": 0.7
           }
         }
       ],
@@ -1714,6 +1938,17 @@
         "Arcana"
       ],
       "defaultWeapon": "Arcana",
+      "weaponProfiles": {
+        "Arcana": {
+          "attackSpeedRatio": 0.025,
+          "skillAmpRatio": 0.046,
+          "skillOrder": "EWQQPRQQPQREEEE",
+          "corePickRates": {
+            "7000401": 0.773,
+            "7300201": 0.206
+          }
+        }
+      },
       "weaponAttackSpeed": {
         "Arcana": 0.555
       },
@@ -1757,6 +1992,7 @@
             6.5,
             6
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
@@ -1772,6 +2008,15 @@
               110
             ],
             "skillAmp": 0.3
+          },
+          "followUp": {
+            "nameKo": "몽환 나비 4중첩",
+            "base": [
+              30,
+              42,
+              54
+            ],
+            "skillAmp": 0.6
           }
         },
         {
@@ -1797,8 +2042,9 @@
             8,
             7
           ],
+          "ccType": "none",
           "hasCc": false,
-          "hasShieldOrHeal": false,
+          "hasShieldOrHeal": true,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 2,
           "tags": [
@@ -1828,6 +2074,7 @@
             6,
             6
           ],
+          "ccType": "none",
           "hasCc": false,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -1859,6 +2106,7 @@
             13,
             12
           ],
+          "ccType": "soft",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
@@ -1886,21 +2134,31 @@
             70,
             60
           ],
+          "ccType": "hard",
           "hasCc": true,
           "hasShieldOrHeal": false,
           "isAutoAttackResetOrBuff": false,
           "hitCount": 1,
           "tags": [
-            "cc",
-            "utility"
-          ]
+            "utility",
+            "cc"
+          ],
+          "followUp": {
+            "nameKo": "수면 해제",
+            "base": [
+              100,
+              180,
+              260
+            ],
+            "skillAmp": 0.7
+          }
         }
       ],
       "recommendedArchetypes": [
         {
           "archetypeId": "hp_amp_bruiser",
           "labelKo": "체력 스증 바냐",
-          "taglineKo": "스증과 체력을 같이 챙겨 꿈결 가루로 교전의 변수를 만듭니다.",
+          "taglineKo": "몽환 나비 중첩과 Q 회수로 보호막을 반복해서 얻으며 지속 교전합니다.",
           "isMetaDefault": true,
           "statWeightOverrides": {
             "skillAmp": 1.3,
@@ -1909,8 +2167,9 @@
             "defense": 0.6
           },
           "passiveTagBoosts": {
-            "cc_enhance": 1.2,
-            "shield_boost": 1.0
+            "shield_boost": 1.4,
+            "sustain_drain": 1.2,
+            "corruption": 1.3
           }
         },
         {
@@ -2460,8 +2719,10 @@
           "id": "p102409_0",
           "nameKo": "발화",
           "descriptionKo": "기본 공격 적중 시 대상에게 최대 4회 중첩되는 [타오르는 고통] 효과를 4초 동안 부여합니다. [타오르는 고통]은 매 초마다 대상 최대 체력의 0.6%에 해당하는 고정 피해를 입힙니다.",
-          "tags": [],
-          "powerValue": 4.7
+          "tags": [
+            "on_hit"
+          ],
+          "powerValue": 5.0
         }
       ],
       "patchChange": null,
@@ -4104,8 +4365,10 @@
           "id": "p110501_0",
           "nameKo": "발화",
           "descriptionKo": "기본 공격 적중 시 대상에게 최대 4회 중첩되는 [타오르는 고통] 효과를 4초 동안 부여합니다. [타오르는 고통]은 매 초마다 대상 최대 체력의 0.6%에 해당하는 고정 피해를 입힙니다.",
-          "tags": [],
-          "powerValue": 4.7
+          "tags": [
+            "on_hit"
+          ],
+          "powerValue": 5.0
         }
       ],
       "patchChange": null,
@@ -6342,7 +6605,8 @@
           "tags": [
             "shield_boost"
           ],
-          "powerValue": 5.1
+          "powerValue": 5.1,
+          "requires": "immobilize"
         }
       ],
       "patchChange": null
@@ -7486,7 +7750,8 @@
             "shield_boost",
             "on_hit"
           ],
-          "powerValue": 5.9
+          "powerValue": 5.9,
+          "requires": "allyProtection"
         }
       ],
       "patchChange": null
@@ -8700,7 +8965,8 @@
           "tags": [
             "shield_boost"
           ],
-          "powerValue": 5.0
+          "powerValue": 5.0,
+          "requires": "allyProtection"
         }
       ],
       "patchChange": null
@@ -8818,7 +9084,8 @@
           "nameKo": "쇠약의 안개",
           "descriptionKo": "적 실험체에게 이동 불가 효과를 적용할 경우, 적 실험체가 피격된 곳에 6초 동안 지속되는 영역을 생성합니다. 영역 위의 적 방어력을 12% 감소시키고 매초마다 20(+추가 체력의 12%)만큼 스킬 피해를 입힙니다. (쿨다운 10초)",
           "tags": [],
-          "powerValue": 4.9
+          "powerValue": 4.9,
+          "requires": "immobilize"
         }
       ],
       "patchChange": null
@@ -8875,7 +9142,8 @@
           "nameKo": "돌풍 - 결집",
           "descriptionKo": "적 실험체에게 이동 불가 효과를 적용할 경우, 0.5초 마다 20(+공격력의 30%)(+대상 최대 체력의 0.5%)만큼 스킬 피해를 입히는 소용돌이를 5초 동안 발산합니다. (쿨다운 10초)",
           "tags": [],
-          "powerValue": 4.8
+          "powerValue": 4.8,
+          "requires": "immobilize"
         }
       ],
       "patchChange": null
@@ -9104,7 +9372,8 @@
           "tags": [
             "cc_enhance"
           ],
-          "powerValue": 5.2
+          "powerValue": 5.2,
+          "requires": "immobilize"
         }
       ],
       "patchChange": null
@@ -11630,7 +11899,8 @@
           "tags": [
             "shield_boost"
           ],
-          "powerValue": 4.8
+          "powerValue": 4.8,
+          "requires": "allyProtection"
         }
       ],
       "patchChange": null
@@ -12188,13 +12458,15 @@
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7110100.png",
       "descriptionKo": "스킬 또는 특성 의해 보호막이나 체력 회복 효과를 받으면 방어력이 증가합니다.",
       "statAffinities": {
-        "defense": 0.8
+        "defense": 0.8,
+        "maxHp": 0.4
       },
       "passiveSynergies": [
         "shield_boost"
       ],
       "playstyleTags": [
-        "tank"
+        "tank",
+        "shield"
       ],
       "patchChange": null
     },
@@ -12288,11 +12560,11 @@
       "tier": "Sub2",
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7110800.png",
       "descriptionKo": "매일 밤마다 가젯 에너지 N을 획득합니다. 음식/음료를 제작하면 일정 시간 동안 비전투 이동 속도가 증가합니다. 채집에서 좋은 음식 재료를 얻을 확률이 크게 증가합니다. [13.2 기준 매일 밤 가젯 에너지 추가 획득량 15]",
-      "statAffinities": {
-        "moveSpeed": 0.3
-      },
+      "statAffinities": {},
       "passiveSynergies": [],
-      "playstyleTags": [],
+      "playstyleTags": [
+        "gathering"
+      ],
       "patchChange": "buff"
     },
     {
@@ -12373,7 +12645,8 @@
       ],
       "playstyleTags": [
         "sustained",
-        "tank"
+        "tank",
+        "shield"
       ],
       "patchChange": null
     },
@@ -12432,16 +12705,21 @@
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7200500.png",
       "descriptionKo": "적 실험체에게 개별 스킬로 피해를 입히면 자신과 주변 아군에게 보호막을 부여합니다.",
       "statAffinities": {
-        "maxHp": 0.8,
-        "defense": 0.5,
-        "cooldownReduction": 0.4
+        "skillAmp": 0.65,
+        "maxHp": 0.7,
+        "cooldownReduction": 0.65,
+        "defense": 0.4
       },
       "passiveSynergies": [
-        "shield_boost"
+        "shield_boost",
+        "sustain_drain",
+        "corruption"
       ],
       "playstyleTags": [
+        "bruiser",
         "tank",
-        "cdr"
+        "cdr",
+        "sustained"
       ],
       "patchChange": null
     },
@@ -12462,7 +12740,8 @@
         "cc_enhance"
       ],
       "playstyleTags": [
-        "bruiser"
+        "bruiser",
+        "cc"
       ],
       "patchChange": null
     },
@@ -12475,11 +12754,11 @@
       "tier": "Sub2",
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7210400.png",
       "descriptionKo": "매일 밤마다 망원 카메라를 얻습니다. 아이템 칸이 부족할 경우 바닥에 떨어집니다.",
-      "statAffinities": {
-        "moveSpeed": 0.1
-      },
+      "statAffinities": {},
       "passiveSynergies": [],
-      "playstyleTags": [],
+      "playstyleTags": [
+        "vision"
+      ],
       "patchChange": null
     },
     {
@@ -12491,11 +12770,11 @@
       "tier": "Sub2",
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7210800.png",
       "descriptionKo": "키오스크에서 아이템을 할인된 가격에 구매할 수 있습니다.",
-      "statAffinities": {
-        "moveSpeed": 0.1
-      },
+      "statAffinities": {},
       "passiveSynergies": [],
-      "playstyleTags": [],
+      "playstyleTags": [
+        "kiosk_economy"
+      ],
       "patchChange": null
     },
     {
@@ -12528,11 +12807,11 @@
       "tier": "Sub2",
       "iconUrl": "https://cdn.dak.gg/assets/er/game-assets/13.3.0/TraitSkillIcon_7211100.png",
       "descriptionKo": "실험체 처치에 관여할 때마다 크레딧을 추가로 획득합니다.",
-      "statAffinities": {
-        "moveSpeed": 0.1
-      },
+      "statAffinities": {},
       "passiveSynergies": [],
-      "playstyleTags": [],
+      "playstyleTags": [
+        "takedown_economy"
+      ],
       "patchChange": null
     },
     {

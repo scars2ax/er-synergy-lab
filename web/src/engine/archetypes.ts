@@ -89,6 +89,8 @@ export function scalingProfile(character: CharacterData) {
 }
 
 export function usesSkillAmp(character: CharacterData, archetype: ArchetypeDefinition): boolean {
+  if (character.weaponProfiles?.[character.defaultWeapon]?.basicAttackAmp || !scalingProfile(character).hasAmpScaling)
+    return false;
   switch (archetype.id) {
     case "hp_amp_bruiser": case "full_skill_amp": case "as_skill_amp": case "cdr_utility": return true;
     case "crit_aa": case "pen_assassin": return false;
@@ -105,13 +107,26 @@ export function specialize(character: CharacterData, archetype: ArchetypeDefinit
   const profile = scalingProfile(character);
   if (usesSkillAmp(character, archetype)) {
     if (!profile.hasAdScaling) statWeights.attackPower = 0;
-  } else if (!profile.hasAmpScaling) {
+  } else if (!profile.hasAmpScaling || character.weaponProfiles?.[character.defaultWeapon]?.basicAttackAmp) {
+    // Keep all comparison slots available without suggesting an amp build on a basic-attack weapon.
+    statWeights.attackPower = Math.max(statWeights.attackPower ?? 0, statWeights.skillAmp ?? 0);
     statWeights.skillAmp = statWeights.skillAmpRatio = 0;
+    const variants: Partial<Record<ArchetypeDefinition["id"], [string, string]>> = {
+      hp_amp_bruiser: ["체력·공격력", "최대 체력과 공격력으로 교전을 이어갑니다."],
+      full_skill_amp: ["공격력 누킹", "공격력과 관통으로 스킬의 순간 피해를 높입니다."],
+      as_skill_amp: ["공속·공격력", "공격 속도와 공격력으로 연속 기본 공격을 강화합니다."],
+    };
+    const physical = variants[archetype.id];
+    if (physical) return { ...archetype, nameKo: physical[0], shortLabelKo: physical[0], taglineKo: physical[1],
+      preferredTraitTags: archetype.preferredTraitTags.filter(t => t !== "full_amp" && t !== "skill_amp"), statWeights };
   }
   return { ...archetype, statWeights };
 }
 
-export function getCharacterArchetypes(character: CharacterData): ArchetypeDefinition[] {
+export function getCharacterArchetypes(character: CharacterData, weapon = character.defaultWeapon): ArchetypeDefinition[] {
+  const equipped = { ...character, defaultWeapon: weapon };
+  const defaultId = character.weaponProfiles?.[weapon]?.defaultPreset ??
+    character.recommendedArchetypes.find(a => a.isMetaDefault)?.archetypeId;
   const presets = new Map<string, ArchetypeDefinition>(
     ARCHETYPE_PRESETS.map((preset) => [preset.id, preset]),
   );
@@ -129,7 +144,9 @@ export function getCharacterArchetypes(character: CharacterData): ArchetypeDefin
       passiveTagWeights: { ...preset.passiveTagWeights, ...override.passiveTagBoosts },
     }];
   });
-  return [...featured, ...presets.values()].map(a => specialize(character, mergeCustomWeights(a)));
+  return [...featured, ...presets.values()]
+    .map(a => specialize(equipped, mergeCustomWeights({ ...a, isMetaDefault: a.id === defaultId })))
+    .sort((a,b) => Number(b.isMetaDefault) - Number(a.isMetaDefault));
 }
 
 export function mergeCustomWeights(

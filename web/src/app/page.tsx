@@ -70,8 +70,8 @@ export default function Home() {
   }, [snapshot, charCode]);
 
   const archetypes: ArchetypeDefinition[] = useMemo(
-    () => (character ? getCharacterArchetypes(character) : []),
-    [character],
+    () => (character ? getCharacterArchetypes(character, weaponType ?? character.defaultWeapon) : []),
+    [character, weaponType],
   );
 
   const archetype: ArchetypeDefinition | null = useMemo(() => {
@@ -209,7 +209,13 @@ export default function Home() {
             <CharacterHero
               character={character}
               weaponType={activeWeapon}
-              onWeaponChange={(w) => setWeaponType(w)}
+              onWeaponChange={(w) => {
+                if (w === activeWeapon) return;
+                setWeaponType(w);
+                setArchetypeId(null);
+                setCustomWeights(null);
+                setFocusSlot(null);
+              }}
               assetBaseUrl={assetBaseUrl}
               patchVersion={patchVersion}
               archetype={archetype}

@@ -28,6 +28,7 @@ export default function CharacterHero({
   archetype,
 }: CharacterHeroProps) {
   const bs = character.baseStats;
+  const mastery = character.weaponProfiles?.[weaponType];
   const stats = [
     { label: "체력", value: fmt(bs.maxHp), Icon: Heart, color: "#34d399" },
     { label: "공격력", value: fmt(bs.attackPower), Icon: Swords, color: "#fb7185" },
@@ -178,6 +179,13 @@ export default function CharacterHero({
             })}
           </div>
 
+          {mastery && (
+            <p className="text-xs text-slate-300">
+              무기 숙련도 레벨당 공속 +{fmt(mastery.attackSpeedRatio * 100, 1)}% ·{" "}
+              {mastery.skillAmpRatio ? "스킬 증폭" : "기본 공격 증폭"} +{fmt((mastery.skillAmpRatio ?? mastery.basicAttackAmp ?? 0) * 100, 1)}%
+              <span className="text-slate-400"> · 숙련도 18 기준 계산</span>
+            </p>
+          )}
           {/* Base stats */}
           <div className="flex flex-wrap gap-1.5">
             {stats.map(({ label, value, Icon, color }) => (
