@@ -1,0 +1,283 @@
+"""Pipeline test-suite: schema conformance (SPEC.md section 4), patch parser, generated JSON files.
+
+Network tests (CDN HEAD checks) are skipped with ER_OFFLINE=1.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+import asset_resolver  # noqa: E402
+import er_api  # noqa: E402
+import patch_crawler  # noqa: E402
+import seed_data  # noqa: E402
+import sync_patch  # noqa: E402
+
+DATA_DIR = HERE.parent.parent / "web" / "public" / "data"
+FIXTURE = HERE / "fixtures" / "patch_13_3.html"
+OFFLINE = os.environ.get("ER_OFFLINE") == "1"
+
+SLOTS = {"Weapon", "Chest", "Head", "Arm", "Leg"}
+GRADES = {"Epic", "Legend", "Mythic"}
+WEAPONS = {"Axe", "Pistol", "Glove", "AssaultRifle", "Bat", "TwoHandSword", "Arcana", "Whip", "Dagger", "SniperRifle"}
+TRAIT_GROUPS = {"Havoc", "Chaos", "Fortification", "Support"}
+TRAIT_GROUP_KO = {"Havoc": "파괴", "Chaos": "카오스", "Fortification": "저항", "Support": "지원"}
+STAT_KEYS = {
+    "attackPower", "skillAmp", "skillAmpRatio", "attackSpeedRatio", "criticalStrikeChance", "maxHp", "defense",
+    "cooldownReduction", "penetrationDefense", "penetrationDefenseRatio", "moveSpeed", "lifeSteal", "hpRegenRatio",
+    "tenacity", "attackRange",
+}
+PASSIVE_TAGS = {
+    "intent", "corruption", "curse", "swift_strides", "fervor", "healing_reduction", "thorns", "radiance", "smite",
+    "cooldown_cap", "shield_boost", "cc_enhance", "on_hit", "burst_amp", "sustain_drain",
+}
+CHANGES = {"buff", "nerf", "adjust", "new"}
+NOTE_CATS = {"character", "weapon", "armor", "trait", "system"}
+SKILL_KEYS = ["P", "Q", "W", "E", "R"]
+EXPECTED_CHARS = {55: "에스텔", 2: "아야", 7: "현우", 58: "헤이즈", 22: "루크", 1: "재키", 42: "비앙카", 64: "바냐"}
+
+
+@pytest.fixture(scope="module", params=seed_data.SEED_VERSIONS)
+def snap(request):
+    return seed_data.build_seed_snapshot(request.param)
+
+
+# --------------------------------------------------------------------------- schema
+def check_snapshot_schema(s: dict) -> None:
+    for k in ("patchVersion", "releaseDate", "sourceTitle", "sourceUrl", "generatedAt", "assetBaseUrl"):
+        assert isinstance(s[k], str) and s[k], k
+    assert s["dataSource"] in ("official_api", "hybrid_seed")
+    base = s["assetBaseUrl"]
+    for c in s["characters"]:
+        assert isinstance(c["code"], int) and c["nameKo"] and c["nameEn"] and c["roleKo"]
+        assert c["weaponTypes"] and set(c["weaponTypes"]) <= WEAPONS and c["defaultWeapon"] in c["weaponTypes"]
+        assert c["rangeType"] in ("melee", "ranged")
+        for u in ("portraitUrl", "profileUrl", "lobbyUrl"):
+            assert c[u].startswith(base + "/Char")
+        assert set(c["baseStats"]) == {"maxHp", "hpPerLevel", "attackPower", "attackPowerPerLevel", "defense", "defensePerLevel", "attackSpeed", "moveSpeed"}
+        assert set(c["combatProfile"]) == {"baseAaWeight", "baseSkillWeight", "baseTankWeight", "mobilityScore"}
+        assert all(0 <= v <= 1 for v in c["combatProfile"].values())
+        assert [sk["key"] for sk in c["skills"]] == SKILL_KEYS
+        for sk in c["skills"]:
+            assert len(sk["baseDamage"]) == (5 if sk["key"] in "QWE" else 3)
+            assert len(sk["cooldown"]) == len(sk["baseDamage"])
+            assert sk["iconUrl"].startswith(base + "/SkillIcon_")
+            assert 0 <= sk["attackSpeedSynergy"] <= 1 and sk["hitCount"] >= 1
+            for f in ("skillAmpCoeff", "attackPowerCoeff", "maxHpCoeff"):
+                assert sk[f] >= 0
+            for f in ("hasCc", "hasShieldOrHeal", "isAutoAttackResetOrBuff"):
+                assert isinstance(sk[f], bool)
+            assert isinstance(sk["tags"], list) and sk["descriptionKo"]
+        ids = [a["archetypeId"] for a in c["recommendedArchetypes"]]
+        assert ids and len(set(ids)) == len(ids)
+        assert sum(1 for a in c["recommendedArchetypes"] if a.get("isMetaDefault")) == 1
+        for a in c["recommendedArchetypes"]:
+            assert a["labelKo"] and a["taglineKo"]
+            assert set(a.get("statWeightOverrides", {})) <= STAT_KEYS
+            assert set(a.get("passiveTagBoosts", {})) <= PASSIVE_TAGS
+        assert c.get("patchChange") in (None, "buff", "nerf", "adjust")
+    codes = [i["code"] for i in s["items"]]
+    assert len(codes) == len(set(codes))
+    for i in s["items"]:
+        assert i["slot"] in SLOTS and i["grade"] in GRADES and i["nameKo"] and i["nameEn"]
+        assert i["iconUrl"] == f"{base}/ItemIcon_{i['code']}.png"
+        if i["slot"] == "Weapon":
+            assert i["weaponType"] in WEAPONS
+        else:
+            assert "weaponType" not in i
+        assert i["stats"] and set(i["stats"]) <= STAT_KEYS
+        assert all(isinstance(v, (int, float)) for v in i["stats"].values())
+        assert i.get("patchChange") in (None, "buff", "nerf", "adjust", "new")
+        for p in i["passives"]:
+            assert set(p["tags"]) <= PASSIVE_TAGS and 1 <= p["powerValue"] <= 10
+            assert p["id"] and p["nameKo"] and p["descriptionKo"]
+    for t in s["traits"]:
+        assert t["group"] in TRAIT_GROUPS and t["groupKo"] == TRAIT_GROUP_KO[t["group"]]
+        assert t["tier"] in ("Core", "Sub1", "Sub2")
+        assert t["iconUrl"] == f"{base}/TraitSkillIcon_{t['iconCode']}.png"
+        assert set(t["statAffinities"]) <= STAT_KEYS and all(0 <= v <= 1 for v in t["statAffinities"].values())
+        assert set(t["passiveSynergies"]) <= PASSIVE_TAGS
+    for n in s["patchNotes"]:
+        assert n["category"] in NOTE_CATS and n["changeType"] in CHANGES and n["targetNameKo"] and n["details"]
+
+
+def test_seed_snapshot_schema(snap):
+    check_snapshot_schema(snap)
+
+
+def test_seed_richness(snap):
+    assert {c["code"]: c["nameKo"] for c in snap["characters"]} == EXPECTED_CHARS
+    assert len(snap["items"]) >= 55
+    assert {i["slot"] for i in snap["items"]} == SLOTS
+    assert len(snap["traits"]) >= 24
+    assert {t["group"] for t in snap["traits"]} == TRAIT_GROUPS
+    for g in TRAIT_GROUPS:
+        assert {t["tier"] for t in snap["traits"] if t["group"] == g} == {"Core", "Sub1", "Sub2"}
+    # every weapon type used by a character has weapons, and Estelle's axe pool spans all grades
+    for c in snap["characters"]:
+        for w in c["weaponTypes"]:
+            assert any(i["slot"] == "Weapon" and i["weaponType"] == w for i in snap["items"]), (c["nameEn"], w)
+    axes = [i for i in snap["items"] if i.get("weaponType") == "Axe"]
+    assert {i["grade"] for i in axes} == GRADES and len(axes) >= 8
+    # authentic passive tags are present
+    present = {t for i in snap["items"] for p in i["passives"] for t in p["tags"]}
+    assert {"intent", "corruption", "curse", "swift_strides", "fervor", "healing_reduction", "radiance", "smite"} <= present
+
+
+def test_estelle_archetypes(snap):
+    est = next(c for c in snap["characters"] if c["nameEn"] == "Estelle")
+    assert est["code"] == 55 and est["defaultWeapon"] == "Axe" and est["weaponTypes"] == ["Axe"]
+    labels = [a["labelKo"] for a in est["recommendedArchetypes"]]
+    assert labels == ["체력+스증 정석 탱브루저", "풀스증 누킹 에스텔", "공속스증 지속딜 에스텔", "쿨감 극대화 유틸"]
+    assert est["skills"][1]["iconUrl"].endswith("SkillIcon_1055200.png")
+
+
+def test_patch_to_patch_deltas():
+    new, old = seed_data.build_seed_snapshot("13.3"), seed_data.build_seed_snapshot("13.2")
+    assert new["previousPatchVersion"] == "13.2" and "previousPatchVersion" not in old
+    assert (new["releaseDate"], old["releaseDate"]) == ("2026-12-10", "2026-11-26")
+    inew = {i["code"]: i for i in new["items"]}
+    iold = {i["code"]: i for i in old["items"]}
+    assert set(inew) == set(iold)
+    assert inew[204508]["stats"]["attackPower"] == 24 and iold[204508]["stats"]["attackPower"] == 25      # 미라지 워커 nerf
+    assert inew[705619]["stats"]["maxHp"] == 250 and iold[705619]["stats"]["maxHp"] == 230               # 별 조각 buff
+    assert inew[203508]["stats"]["maxHp"] == 220 and iold[203508]["stats"]["maxHp"] == 200               # 샤를마뉴의 방패 buff
+    assert inew[202504]["stats"]["defense"] == 20 and iold[202504]["stats"]["defense"] == 18             # 버건디 47 buff
+    assert inew[204508]["patchChange"] == "nerf" and inew[705619]["patchChange"] == "buff"
+    assert "(쿨다운 10초)" in inew[201522]["passives"][0]["descriptionKo"]
+    assert "(쿨다운 13초)" in iold[201522]["passives"][0]["descriptionKo"]
+    changed = [c for c in inew if inew[c]["stats"] != iold[c]["stats"] or inew[c]["passives"] != iold[c]["passives"]]
+    assert len(changed) >= 10
+    van_new = next(c for c in new["characters"] if c["nameEn"] == "Vanya")
+    van_old = next(c for c in old["characters"] if c["nameEn"] == "Vanya")
+    assert (van_new["baseStats"]["defense"], van_old["baseStats"]["defense"]) == (54, 52)
+    assert van_new["patchChange"] == "buff"
+
+
+def test_deterministic_seed():
+    assert seed_data.build_seed_snapshot("13.3") == seed_data.build_seed_snapshot("13.3")
+
+
+def test_unknown_seed_version():
+    with pytest.raises(ValueError):
+        seed_data.build_seed_snapshot("99.9")
+
+
+# --------------------------------------------------------------------------- generated JSON files
+def test_generated_json_files():
+    index = json.loads((DATA_DIR / "patches.json").read_text(encoding="utf-8"))
+    assert set(index) == {"latest", "patches"} and index["latest"] == "13.3"
+    assert [p["version"] for p in index["patches"]][:2] == ["13.3", "13.2"]
+    for p in index["patches"]:
+        assert set(p) == {"version", "releaseDate", "sourceTitle", "file"}
+        snap = json.loads((DATA_DIR / p["file"]).read_text(encoding="utf-8"))
+        assert snap["patchVersion"] == p["version"] and snap["releaseDate"] == p["releaseDate"]
+        check_snapshot_schema(snap)
+    latest = json.loads((DATA_DIR / "latest.json").read_text(encoding="utf-8"))
+    assert latest == json.loads((DATA_DIR / "patch-13.3.json").read_text(encoding="utf-8"))
+
+
+def test_seed_mode_regenerates_identical_files(tmp_path):
+    assert sync_patch.run("seed", tmp_path, verify=False) == 0
+    for name in ("patches.json", "latest.json", "patch-13.3.json", "patch-13.2.json"):
+        assert (tmp_path / name).read_text(encoding="utf-8") == (DATA_DIR / name).read_text(encoding="utf-8"), name
+
+
+# --------------------------------------------------------------------------- patch note parser
+def test_classify_change():
+    cc = patch_crawler.classify_change
+    assert cc("1%", "2%", "모든 피해 흡혈 증가") == "buff"
+    assert cc("10초", "9초", "쿨다운") == "buff"
+    assert cc("65", "63", "공격력") == "nerf"
+    assert cc("100%", "97%", "도끼 사용 시 받는 피해량") == "buff"
+    assert cc("40/70/100", "60/90/120", "1타 피해량") == "buff"
+    assert cc("8/9/10%", "4/6/8%", "중첩 당 공격 속도 증가") == "nerf"
+
+
+def test_extract_changes_arrows():
+    for text in ("기본 방어력 52 → 54", "기본 방어력 52 -> 54"):
+        ch = patch_crawler.extract_changes(text)
+        assert ch and ch["old"].endswith("52") and ch["new"].endswith("54")
+    assert patch_crawler.extract_changes("일반 문장입니다") is None
+
+
+def test_parse_release_date():
+    assert patch_crawler.parse_release_date("2026.12.10 - 13.3 패치노트") == "2026-12-10"
+    assert patch_crawler.parse_release_date("PATCH NOTES 13.3 - DECEMBER 10TH, 2026") == "2026-12-10"
+
+
+@pytest.fixture(scope="module")
+def parsed_fixture():
+    return patch_crawler.parse_patch_html(FIXTURE.read_text(encoding="utf-8"))
+
+
+def test_parse_fixture_structure(parsed_fixture):
+    assert len(parsed_fixture) >= 40
+    for e in parsed_fixture:
+        assert e["category"] in NOTE_CATS and e["changeType"] in CHANGES and e["targetNameKo"] and e["details"]
+    cats = {e["category"] for e in parsed_fixture}
+    assert {"character", "armor", "weapon", "trait"} <= cats
+
+
+def test_parse_fixture_known_entries(parsed_fixture):
+    by = {(e["category"], e["targetNameKo"]): e for e in parsed_fixture}
+    vanya = by[("character", "바냐")]
+    assert vanya["changeType"] == "buff" and any("52 → 54" in d.replace("  ", " ") for d in vanya["details"])
+    jackie = by[("character", "재키")]
+    assert jackie["changeType"] == "buff" and any("20/30/40" in d for d in jackie["details"])
+    meissa = by[("character", "메이사")]
+    assert meissa["changeType"] == "nerf"
+    assert by[("trait", "들개 탈")]["changeType"] == "buff"
+
+
+def test_resolve_target_codes(parsed_fixture):
+    snap = seed_data.build_seed_snapshot("13.3")
+    entries = sync_patch.resolve_target_codes(parsed_fixture, snap)
+    van = next(e for e in entries if e["category"] == "character" and e["targetNameKo"] == "바냐")
+    assert van["targetCode"] == 64
+
+
+# --------------------------------------------------------------------------- API client / l10n
+def test_parse_l10n_text():
+    d = er_api.parse_l10n_text("﻿Character/Name/55┃에스텔\r\nItem/Name/105502┃진홍빛 낫\nbad line\nItem/Desc/1┃a┃b\n")
+    assert d["Character/Name/55"] == "에스텔" and d["Item/Name/105502"] == "진홍빛 낫"
+    assert d["Item/Desc/1"] == "a┃b" and "bad line" not in d
+
+
+def test_er_api_without_key_returns_none(monkeypatch):
+    monkeypatch.delenv("ER_API_KEY", raising=False)
+    monkeypatch.setattr(er_api, "_load_env", lambda: None)
+    assert er_api.get_data_hash() is None
+    assert er_api.get_data_table("Character") is None
+    assert er_api.get_l10n() is None
+
+
+# --------------------------------------------------------------------------- assets
+def test_asset_url_builders():
+    b = asset_resolver.asset_base_url("13.3.0")
+    assert b == "https://cdn.dak.gg/assets/er/game-assets/13.3.0"
+    assert asset_resolver.item_icon_url(105502, b).endswith("/ItemIcon_105502.png")
+    assert asset_resolver.char_lobby_url("Estelle", b).endswith("/CharLobby_Estelle_S000.png")
+    assert asset_resolver.weapon_type_icon_url("Axe", b).endswith("/Ico_Ability_Axe.png")
+
+
+def test_collect_asset_urls_counts():
+    snap = seed_data.build_seed_snapshot("13.3")
+    urls = asset_resolver.collect_asset_urls(snap)
+    assert len(urls) == len(set(urls))
+    assert len(urls) >= 3 * 8 + 5 * 8 + len(snap["items"]) + len(snap["traits"])
+
+
+@pytest.mark.skipif(OFFLINE, reason="network disabled")
+@pytest.mark.parametrize("version", ["13.3", "13.2"])
+def test_every_image_url_is_http_200(version):
+    snap = json.loads((DATA_DIR / f"patch-{version}.json").read_text(encoding="utf-8"))
+    res = asset_resolver.verify_assets(snap)
+    assert res["total"] > 300 and res["failed"] == {}, res["failed"]
